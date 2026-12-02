@@ -134,10 +134,12 @@ The selected question count cannot exceed the questions actually available.
 <footer><div class="wrap"><strong>SIKSHORA</strong> · Learn. Practice. Progress.</div></footer>
 
 <script>
-const $=id=>document.getElementById(id);
-const STORAGE_KEY='sikshoraPracticeSettings';
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'sikshoraPracticeSettings';
+const SESSION_KEY = 'sikshoraSession';
+const AVAILABLE = { category: 'SSC', exam: 'CHSL', language: 'en', maxQuestions: 40 };
 
-const exams={
+const exams = {
 'SSC':[
 ['ALL_SSC','All SSC Exams'],['CGL','SSC CGL'],['CHSL','SSC CHSL'],
 ['MTS','SSC MTS'],['CPO','SSC CPO'],['GD','SSC GD'],
@@ -180,154 +182,209 @@ const exams={
 ['COAST_GUARD','Indian Coast Guard'],['CAPF_AC','UPSC CAPF Assistant Commandant']
 ]};
 
-const labels={
-hi:'Hindi',
-en:'English',
-bilingual:'Bilingual (Hindi + English)'
+const labels = {
+  hi: 'Hindi',
+  en: 'English',
+  bilingual: 'Bilingual (Hindi + English)'
 };
 
-function fillExams(category,selected){
-$('exam').innerHTML='';
-(exams[category]||[]).forEach(([value,label])=>{
-const option=document.createElement('option');
-option.value=value;
-option.textContent=label;
-$('exam').appendChild(option);
+function normaliseLanguage(value) {
+  const language = String(value || '').trim().toLowerCase();
+  if (['en', 'english'].includes(language)) return 'en';
+  if (['hi', 'hindi'].includes(language)) return 'hi';
+  if (['bilingual', 'both', 'bi'].includes(language)) return 'bilingual';
+  return 'en';
+}
+
+function fillExams(category, selected) {
+  $('exam').innerHTML = '';
+  (exams[category] || []).forEach(([value, label]) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    $('exam').appendChild(option);
+  });
+  if (selected && [...$('exam').options].some(option => option.value === selected)) {
+    $('exam').value = selected;
+  }
+}
+
+function current() {
+  return {
+    category: $('category').value,
+    exam: $('exam').value,
+    language: normaliseLanguage($('language').value),
+    count: Number($('count').value)
+  };
+}
+
+function examLabel(settings) {
+  const item = (exams[settings.category] || []).find(item => item[0] === settings.exam);
+  return item ? item[1] : settings.exam;
+}
+
+function updateSummary() {
+  const settings = current();
+  $('summary').textContent =
+    `${settings.category} · ${examLabel(settings)} · ${labels[settings.language]} · ${settings.count} questions`;
+}
+
+function loadSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return null;
+    const category = exams[saved.category] ? saved.category : 'SSC';
+    const exam = (exams[category] || []).some(item => item[0] === saved.exam)
+      ? saved.exam : (category === 'SSC' ? 'CHSL' : exams[category][0][0]);
+    const count = [10, 20, 25, 40, 50].includes(Number(saved.count))
+      ? Number(saved.count) : 40;
+    return { category, exam, language: normaliseLanguage(saved.language), count };
+  } catch (error) {
+    return null;
+  }
+}
+
+function applySettings(settings) {
+  if (!settings) return;
+  $('category').value = exams[settings.category] ? settings.category : 'SSC';
+  fillExams($('category').value, settings.exam);
+  $('language').value = normaliseLanguage(settings.language);
+  $('count').value = [10, 20, 25, 40, 50].includes(Number(settings.count))
+    ? String(settings.count) : '40';
+  updateSummary();
+}
+
+function showSaved(settings) {
+  $('savedText').textContent =
+    `${settings.category} · ${examLabel(settings)} · ${labels[settings.language]} · ${settings.count} questions`;
+  $('savedView').hidden = false;
+  $('formView').hidden = true;
+}
+
+function showForm() {
+  $('savedView').hidden = true;
+  $('formView').hidden = false;
+  $('status').textContent = '';
+}
+
+function writeStorage(key, value) {
+  localStorage.setItem(key, value);
+}
+
+function beginPractice(settings) {
+  const messageBox = $('savedView').hidden ? $('status') : $('savedStatus');
+  messageBox.textContent = '';
+
+  const language = normaliseLanguage(settings && settings.language);
+
+  if (!settings || settings.category !== AVAILABLE.category || settings.exam !== AVAILABLE.exam) {
+    messageBox.textContent =
+      'This exam is listed, but its question bank is not available yet. Currently only SSC CHSL is supported.';
+    return false;
+  }
+
+  if (language !== AVAILABLE.language) {
+    messageBox.textContent =
+      'Hindi and Bilingual question translations are not available yet. Select English to start the available SSC CHSL practice.';
+    return false;
+  }
+
+  const questionCount = Math.min(Math.max(Number(settings.count) || 40, 1), AVAILABLE.maxQuestions);
+
+  // One canonical session plus legacy keys used by older practice-page versions.
+  const session = {
+    category: AVAILABLE.category,
+    exam: AVAILABLE.exam,
+    subject: 'MIXED',
+    count: questionCount,
+    questionCount,
+    language: language,
+    languageLabel: labels[language],
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    writeStorage(STORAGE_KEY, JSON.stringify({
+      category: session.category,
+      exam: session.exam,
+      language: session.language,
+      count: session.count
+    }));
+    writeStorage(SESSION_KEY, JSON.stringify(session));
+    writeStorage('ssc_exam', session.exam);
+    writeStorage('ssc_language', session.language);
+    writeStorage('ssc_setup_done', 'true');
+    writeStorage('ssc_subject', 'MIXED');
+    writeStorage('ssc_question_count', String(session.count));
+    writeStorage('sikshora_language', session.language);
+    writeStorage('sikshora_exam', session.exam);
+  } catch (error) {
+    messageBox.textContent =
+      'Your browser could not save the practice settings. Please allow site storage and try again.';
+    return false;
+  }
+
+  // The query values are an extra fallback for the next page, not a replacement for session storage.
+  const target = new URL('practice.html', window.location.href);
+  target.searchParams.set('exam', session.exam);
+  target.searchParams.set('language', session.language);
+  target.searchParams.set('count', String(session.count));
+  window.location.href = target.toString();
+  return true;
+}
+
+$('category').addEventListener('change', () => {
+  fillExams($('category').value);
+  updateSummary();
 });
-if(selected && [...$('exam').options].some(o=>o.value===selected)){
-$('exam').value=selected;
-}
-}
 
-function current(){
-return {
-category:$('category').value,
-exam:$('exam').value,
-language:$('language').value,
-count:Number($('count').value)
-};
-}
-
-function examLabel(s){
-const item=(exams[s.category]||[]).find(x=>x[0]===s.exam);
-return item?item[1]:s.exam;
-}
-
-function updateSummary(){
-const s=current();
-$('summary').textContent=
-`${s.category} · ${examLabel(s)} · ${labels[s.language]} · ${s.count} questions`;
-}
-
-function loadSaved(){
-try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}
-catch(e){return null}
-}
-
-function applySettings(s){
-if(!s)return;
-$('category').value=exams[s.category]?s.category:'SSC';
-fillExams($('category').value,s.exam);
-$('language').value=labels[s.language]?s.language:'en';
-$('count').value=[10,20,25,40,50].includes(Number(s.count))?String(s.count):'40';
-updateSummary();
-}
-
-function showSaved(s){
-$('savedText').textContent=
-`${s.category} · ${examLabel(s)} · ${labels[s.language]} · ${s.count} questions`;
-$('savedView').hidden=false;
-$('formView').hidden=true;
-}
-
-function showForm(){
-$('savedView').hidden=true;
-$('formView').hidden=false;
-$('status').textContent='';
-}
-
-function beginPractice(s){
-const messageBox=$('savedView').hidden?$('status'):$('savedStatus');
-messageBox.textContent='';
-
-const selectedLanguage=String(s.language||'en').trim().toLowerCase();
-
-if(s.category!=='SSC'||s.exam!=='CHSL'){
-messageBox.textContent=
-'This exam is listed, but its question bank is not available yet. Currently only SSC CHSL is supported.';
-return false;
-}
-
-if(!['en','english'].includes(selectedLanguage)){
-messageBox.textContent=
-'Hindi and Bilingual question translations are not available yet. Select English to start the available SSC CHSL practice.';
-return false;
-}
-
-const session={
-category:'SSC',
-exam:'CHSL',
-subject:'All',
-count:Math.min(Number(s.count)||40,40),
-language:'en'
-};
-
-// Keep the new SIKSHORA session and the legacy keys in sync.
-// practice.html reads the session first, then uses these keys as fallback.
-localStorage.setItem('sikshoraSession',JSON.stringify(session));
-localStorage.setItem('ssc_exam',session.exam);
-localStorage.setItem('ssc_language',session.language);
-localStorage.setItem('ssc_setup_done','true');
-localStorage.setItem('ssc_subject','MIXED');
-localStorage.setItem('ssc_question_count',String(session.count));
-location.href='practice.html';
-return true;
-}
-
-$('category').addEventListener('change',()=>{
-fillExams($('category').value);
-updateSummary();
+['exam', 'language', 'count'].forEach(id => {
+  $(id).addEventListener('change', updateSummary);
 });
 
-['exam','language','count'].forEach(id=>{
-$(id).addEventListener('change',updateSummary);
+$('saveBtn').addEventListener('click', () => {
+  const settings = current();
+  try {
+    writeStorage(STORAGE_KEY, JSON.stringify(settings));
+    $('status').textContent = '';
+    showSaved(settings);
+  } catch (error) {
+    $('status').textContent =
+      'Could not save settings in this browser. Please allow site storage and try again.';
+  }
 });
 
-$('saveBtn').addEventListener('click',()=>{
-const s=current();
-localStorage.setItem(STORAGE_KEY,JSON.stringify(s));
-$('status').textContent='';
-showSaved(s);
+$('changeBtn').addEventListener('click', () => {
+  showForm();
+  $('cancelChange').hidden = false;
 });
 
-$('changeBtn').addEventListener('click',()=>{
-showForm();
-$('cancelChange').hidden=false;
+$('cancelChange').addEventListener('click', () => {
+  const saved = loadSaved();
+  if (saved) {
+    applySettings(saved);
+    showSaved(saved);
+  } else {
+    showForm();
+  }
 });
 
-$('cancelChange').addEventListener('click',()=>{
-const s=loadSaved();
-if(s){
-applySettings(s);
-showSaved(s);
-}else{
-showForm();
-}
+$('continueSaved').addEventListener('click', () => {
+  const saved = loadSaved();
+  if (saved) beginPractice(saved);
+  else {
+    showForm();
+    $('status').textContent = 'Please select your practice settings again.';
+  }
 });
 
-$('continueSaved').addEventListener('click',()=>{
-const s=loadSaved();
-if(s)beginPractice(s);
-});
-
-const saved=loadSaved();
-
-if(saved){
-applySettings(saved);
-showSaved(saved);
-}else{
-fillExams('SSC');
-updateSummary();
+const saved = loadSaved();
+if (saved) {
+  applySettings(saved);
+  showSaved(saved);
+} else {
+  fillExams('SSC', 'CHSL');
+  updateSummary();
 }
 </script>
 </body>
