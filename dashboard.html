@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b3c">
+<title>Practice Dashboard | SIKSHORA</title>
+
+<link rel="icon" type="image/png" href="assets/sikshora-icon.png">
+<link rel="apple-touch-icon" href="assets/sikshora-icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --navy:#101b3c;
+  --blue:#315efb;
+  --blue-dark:#2448d8;
+  --ink:#17213b;
+  --muted:#66718a;
+  --line:#e5eaf3;
+  --bg:#f7f9fd;
+  --card:#ffffff;
+  --soft:#eef2ff;
+  --notice-bg:#fff8e7;
+  --notice-line:#f5dfaa;
+  --notice-ink:#77551a;
+  --shadow:0 12px 35px rgba(24,43,91,.06);
+}
+body.dark{
+  --navy:#edf1ff;
+  --ink:#edf1ff;
+  --muted:#aab5ce;
+  --line:#303b59;
+  --bg:#0c1328;
+  --card:#151f3b;
+  --soft:#202c4c;
+  --notice-bg:#292214;
+  --notice-line:#5c481c;
+  --notice-ink:#f6d488;
+  --shadow:0 12px 35px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,Arial,sans-serif;
+  line-height:1.6;
+  transition:background .25s,color .25s;
+}
+a{text-decoration:none;color:inherit}
+.wrap{width:min(900px,calc(100% - 32px));margin:auto}
+.top{
+  min-height:72px;
+  background:var(--card);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;color:var(--navy)}
+.brand img{width:36px;height:36px;object-fit:contain;border-radius:9px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.home{font-size:14px;color:var(--muted);font-weight:700}
+.home:hover{color:var(--blue)}
+.theme-btn{
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:10px;
+  padding:8px 11px;
+  cursor:pointer;
+}
+main{padding:40px 0 70px}
+.eyebrow{
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:99px;
+  background:var(--soft);
+  color:var(--blue);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+}
+h1{
+  font-size:clamp(28px,5vw,42px);
+  line-height:1.14;
+  letter-spacing:-1px;
+  color:var(--navy);
+  margin:14px 0 8px;
+}
+.lead{color:var(--muted);margin:0 0 24px;font-size:15px}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:21px;
+  padding:26px;
+  box-shadow:var(--shadow);
+}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.step{
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  background:var(--soft);
+  padding:6px 10px;
+  border-radius:99px;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field.full{grid-column:1 / -1}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+select{
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--ink);
+  font:inherit;
+}
+select:focus{outline:2px solid var(--blue);border-color:transparent}
+.hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+.notice{
+  margin-top:20px;
+  padding:14px 16px;
+  background:var(--notice-bg);
+  border:1px solid var(--notice-line);
+  border-radius:13px;
+  color:var(--notice-ink);
+  font-size:13px;
+}
+.summary{
+  margin-top:16px;
+  padding:14px 16px;
+  background:var(--soft);
+  border-radius:13px;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:600;
+}
+.actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-top:22px;
+  flex-wrap:wrap;
+}
+button.primary{
+  border:0;
+  border-radius:12px;
+  padding:14px 22px;
+  background:var(--blue);
+  color:#fff;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+button.primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+button.secondary{
+  padding:10px 15px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--card);
+  color:var(--ink);
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+button.secondary:hover{border-color:var(--blue);color:var(--blue)}
+.status{min-height:20px;margin-top:12px;color:#d64545;font-size:13px;font-weight:600}
+.saved{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.saved h2{font-size:17px;margin:0;color:var(--navy)}
+.saved p{font-size:14px;color:var(--muted);margin:5px 0 0}
+.tg-strip{
+  margin-top:20px;
+  padding:15px 18px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  font-size:13px;
+  color:var(--muted);
+}
+.tg-strip a{
+  color:var(--blue);
+  font-weight:700;
+  white-space:nowrap;
+}
+[hidden]{display:none!important}
+footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
+@media(max-width:600px){
+  .brand{font-size:19px}
+  .brand img{width:32px;height:32px}
+  .grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .panel{padding:19px}
+  main{padding-top:28px}
+  .actions{align-items:stretch}
+  .actions button{flex:1}
+  .tg-strip{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img src="assets/sikshora-icon.png" width="36" height="36" alt="SIKSHORA icon">
+      <span>SIKSHORA</span>
+    </a>
+    <div class="nav-right">
+      <a class="home" href="index.html">← Home</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+    </div>
+  </div>
+</header>
+
+<main><div class="wrap">
+  <span class="eyebrow">PRACTICE SETUP</span>
+  <h1>Choose your exam. Start strong.</h1>
+  <p class="lead">Select your exam, subject, language and question count. Your preferences stay saved on this device.</p>
+
+  <section class="panel">
+    <div id="savedView" hidden>
+      <div class="saved">
+        <div>
+          <h2>Your practice settings are saved</h2>
+          <p id="savedText"></p>
+        </div>
+        <button class="secondary" id="changeBtn" type="button">Change Settings</button>
+      </div>
+      <div class="summary" id="savedNote">Ready when you are — click below to jump straight into questions.</div>
+      <div class="status" id="savedStatus" role="status"></div>
+      <div class="actions">
+        <span></span>
+        <button class="primary" id="continueSaved" type="button">Start Practice →</button>
+      </div>
+    </div>
+
+    <div id="formView">
+      <div class="steps">
+        <span class="step">01 · CATEGORY</span>
+        <span class="step">02 · EXAM</span>
+        <span class="step">03 · SUBJECT</span>
+        <span class="step">04 · LANGUAGE &amp; SET</span>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="category">Exam category</label>
+          <select id="category">
+            <option value="SSC">SSC (Active)</option>
+            <option value="Railway">Railway (Upcoming)</option>
+            <option value="Banking">Banking (Upcoming)</option>
+            <option value="State Government">State Government (Upcoming)</option>
+            <option value="Civil Services">Civil Services (Upcoming)</option>
+            <option value="Defence">Defence (Upcoming)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="exam">Select exam</label>
+          <select id="exam"></select>
+        </div>
+
+        <div class="field">
+          <label for="subject">Select subject</label>
+          <select id="subject">
+            <option value="MIXED">Mixed Practice (All Subjects)</option>
+            <option value="MATHS">Mathematics</option>
+            <option value="REASONING">Reasoning</option>
+            <option value="ENGLISH">English</option>
+            <option value="GKGA">GK / General Awareness</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="language">Choose language</label>
+          <select id="language">
+            <option value="en" selected>English (Active)</option>
+            <option value="hi">Hindi (Coming Soon)</option>
+            <option value="bilingual">Bilingual — Hindi + English (Coming Soon)</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="count">Number of questions</label>
+          <select id="count">
+            <option value="10">10 Questions (Quick Set)</option>
+            <option value="20">20 Questions</option>
+            <option value="25">25 Questions</option>
+            <option value="40" selected>40 Questions (Full Set)</option>
+            <option value="50">50 Questions</option>
+          </select>
+          <p class="hint">If fewer questions exist for a single subject, all available questions for that subject will load.</p>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>Live Question Bank Status:</strong>
+        <strong>SSC CHSL (English)</strong> is active with 40 verified questions across Maths, Reasoning, English and GK/GA.
+        Hindi &amp; Bilingual translations and other exam categories are being added step by step.
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="actions">
+        <button class="secondary" id="cancelChange" type="button" hidden>Cancel</button>
+        <button class="primary" id="saveBtn" type="button">Save &amp; Start Practice →</button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+    </div>
+  </section>
+
+  <div class="tg-strip">
+    <span>✈️ Want daily reminders, Quick 10 quizzes &amp; streak tracking on Telegram?</span>
+    <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Open @Sikshorabot →</a>
+  </div>
+</div></main>
+
+<footer><div class="wrap"><strong>SIKSHORA</strong> · Learn. Practice. Progress.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'sikshoraPracticeSettings';
+const SESSION_KEY = 'sikshoraSession';
+const AVAILABLE = { category: 'SSC', exam: 'CHSL', language: 'en', maxQuestions: 40 };
+
+const exams = {
+  'SSC': [
+    ['CHSL', 'SSC CHSL (Active)'],
+    ['CGL', 'SSC CGL (Coming Soon)'],
+    ['MTS', 'SSC MTS (Coming Soon)'],
+    ['GD', 'SSC GD (Coming Soon)'],
+    ['CPO', 'SSC CPO (Coming Soon)'],
+    ['STENO', 'SSC Stenographer (Coming Soon)'],
+    ['SELECTION', 'SSC Selection Post (Coming Soon)'],
+    ['JE', 'SSC JE (Coming Soon)'],
+    ['JHT', 'SSC JHT (Coming Soon)']
+  ],
+  'Railway': [
+    ['RRB_NTPC_GRADUATE', 'RRB NTPC (Graduate)'],
+    ['RRB_NTPC_UG', 'RRB NTPC (Undergraduate)'],
+    ['RRB_GROUP_D', 'RRB Group D'],
+    ['RRB_ALP', 'RRB ALP'],
+    ['RRB_TECHNICIAN', 'RRB Technician'],
+    ['RRB_JE', 'RRB JE'],
+    ['RPF_CONSTABLE', 'RPF Constable'],
+    ['RPF_SI', 'RPF Sub-Inspector']
+  ],
+  'Banking': [
+    ['IBPS_PO', 'IBPS PO'],
+    ['IBPS_CLERK', 'IBPS Clerk'],
+    ['IBPS_SO', 'IBPS Specialist Officer'],
+    ['SBI_PO', 'SBI PO'],
+    ['SBI_CLERK', 'SBI Clerk'],
+    ['RBI_GRADE_B', 'RBI Grade B'],
+    ['RBI_ASSISTANT', 'RBI Assistant']
+  ],
+  'State Government': [
+    ['BPSC', 'BPSC'],
+    ['BIHAR_CGL', 'Bihar SSC CGL'],
+    ['BIHAR_INTER', 'Bihar SSC Inter Level'],
+    ['BIHAR_POLICE', 'Bihar Police'],
+    ['UPPSC', 'UPPSC'],
+    ['UPSSSC_PET', 'UPSSSC PET'],
+    ['UP_POLICE', 'UP Police'],
+    ['MPPSC', 'MPPSC'],
+    ['RPSC', 'RPSC'],
+    ['JPSC', 'JPSC']
+  ],
+  'Civil Services': [
+    ['UPSC_CSE', 'UPSC Civil Services (IAS/IPS/IFS)'],
+    ['UPPSC_PCS', 'UPPSC PCS'],
+    ['MPPSC_STATE', 'MPPSC State Service'],
+    ['RPSC_RAS', 'RPSC RAS']
+  ],
+  'Defence': [
+    ['NDA', 'NDA / NA'],
+    ['CDS', 'CDS'],
+    ['AFCAT', 'AFCAT'],
+    ['AGNIVEER', 'Agniveer'],
+    ['NAVY', 'Indian Navy'],
+    ['COAST_GUARD', 'Coast Guard']
+  ]
+};
+
+const subjectLabels = {
+  MIXED: 'Mixed Practice',
+  MATHS: 'Mathematics',
+  REASONING: 'Reasoning',
+  ENGLISH: 'English',
+  GKGA: 'GK / General Awareness'
+};
+
+const languageLabels = {
+  en: 'English',
+  hi: 'Hindi',
+  bilingual: 'Bilingual (Hindi + English)'
+};
+
+function normaliseLanguage(value) {
+  const language = String(value || '').trim().toLowerCase();
+  if (['en', 'english'].includes(language)) return 'en';
+  if (['hi', 'hindi'].includes(language)) return 'hi';
+  if (['bilingual', 'both', 'bi'].includes(language)) return 'bilingual';
+  return 'en';
+}
+
+function normaliseSubject(value) {
+  const subject = String(value || '').trim().toUpperCase();
+  return subjectLabels[subject] ? subject : 'MIXED';
+}
+
+function fillExams(category, selected) {
+  $('exam').innerHTML = '';
+  const list = exams[category] || [];
+  list.forEach(([value, label]) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    $('exam').appendChild(option);
+  });
+  const target = selected || (category === 'SSC' ? 'CHSL' : (list[0] && list[0][0]));
+  if (target && [...$('exam').options].some(option => option.value === target)) {
+    $('exam').value = target;
+  }
+}
+
+function current() {
+  return {
+    category: $('category').value,
+    exam: $('exam').value,
+    subject: normaliseSubject($('subject').value),
+    language: normaliseLanguage($('language').value),
+    count: Number($('count').value)
+  };
+}
+
+function examLabel(settings) {
+  const item = (exams[settings.category] || []).find(entry => entry[0] === settings.exam);
+  return item ? item[1].replace(/\s*\((Active|Coming Soon)\)\s*/i, '') : settings.exam;
+}
+
+function formatSummary(settings) {
+  return `${settings.category} · ${examLabel(settings)} · ${subjectLabels[settings.subject]} · ${languageLabels[settings.language]} · ${settings.count} questions`;
+}
+
+function updateSummary() {
+  $('summary').textContent = 'Selected: ' + formatSummary(current());
+}
+
+function loadSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return null;
+    const category = exams[saved.category] ? saved.category : 'SSC';
+    const exam = (exams[category] || []).some(item => item[0] === saved.exam)
+      ? saved.exam : (category === 'SSC' ? 'CHSL' : exams[category][0][0]);
+    const subject = normaliseSubject(saved.subject);
+    const count = [10, 20, 25, 40, 50].includes(Number(saved.count))
+      ? Number(saved.count) : 40;
+    return { category, exam, subject, language: normaliseLanguage(saved.language), count };
+  } catch (error) {
+    return null;
+  }
+}
+
+function applySettings(settings) {
+  if (!settings) return;
+  $('category').value = exams[settings.category] ? settings.category : 'SSC';
+  fillExams($('category').value, settings.exam);
+  $('subject').value = normaliseSubject(settings.subject);
+  $('language').value = normaliseLanguage(settings.language);
+  $('count').value = [10, 20, 25, 40, 50].includes(Number(settings.count))
+    ? String(settings.count) : '40';
+  updateSummary();
+}
+
+function showSaved(settings) {
+  $('savedText').textContent = formatSummary(settings);
+  $('savedView').hidden = false;
+  $('formView').hidden = true;
+}
+
+function showForm() {
+  $('savedView').hidden = true;
+  $('formView').hidden = false;
+  $('status').textContent = '';
+}
+
+function writeStorage(key, value) {
+  localStorage.setItem(key, value);
+}
+
+function beginPractice(settings) {
+  const messageBox = $('savedView').hidden ? $('status') : $('savedStatus');
+  messageBox.textContent = '';
+
+  const language = normaliseLanguage(settings && settings.language);
+  const subject = normaliseSubject(settings && settings.subject);
+
+  if (!settings || settings.category !== AVAILABLE.category || settings.exam !== AVAILABLE.exam) {
+    messageBox.textContent =
+      'This exam is on our upcoming roadmap. Please select SSC → SSC CHSL to start practicing right now.';
+    return false;
+  }
+
+  if (language !== AVAILABLE.language) {
+    messageBox.textContent =
+      'Hindi and Bilingual translations are being added soon. Please select English to practice SSC CHSL right now.';
+    return false;
+  }
+
+  const questionCount = Math.min(Math.max(Number(settings.count) || 40, 1), AVAILABLE.maxQuestions);
+
+  const session = {
+    category: AVAILABLE.category,
+    exam: AVAILABLE.exam,
+    subject,
+    subjectLabel: subjectLabels[subject],
+    count: questionCount,
+    questionCount,
+    language,
+    languageLabel: languageLabels[language],
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    writeStorage(STORAGE_KEY, JSON.stringify({
+      category: session.category,
+      exam: session.exam,
+      subject: session.subject,
+      language: session.language,
+      count: session.count
+    }));
+    writeStorage(SESSION_KEY, JSON.stringify(session));
+    writeStorage('ssc_exam', session.exam);
+    writeStorage('ssc_language', session.language);
+    writeStorage('ssc_setup_done', 'true');
+    writeStorage('ssc_subject', session.subject);
+    writeStorage('ssc_question_count', String(session.count));
+    writeStorage('sikshora_language', session.language);
+    writeStorage('sikshora_exam', session.exam);
+  } catch (error) {
+    messageBox.textContent =
+      'Your browser could not save the practice settings. Please allow site storage and try again.';
+    return false;
+  }
+
+  const target = new URL('practice.html', window.location.href);
+  target.searchParams.set('exam', session.exam);
+  target.searchParams.set('subject', session.subject);
+  target.searchParams.set('language', session.language);
+  target.searchParams.set('count', String(session.count));
+  window.location.href = target.toString();
+  return true;
+}
+
+$('category').addEventListener('change', () => {
+  fillExams($('category').value);
+  updateSummary();
+});
+
+['exam', 'subject', 'language', 'count'].forEach(id => {
+  $(id).addEventListener('change', updateSummary);
+});
+
+$('saveBtn').addEventListener('click', () => {
+  const settings = current();
+  beginPractice(settings);
+});
+
+$('changeBtn').addEventListener('click', () => {
+  showForm();
+  $('cancelChange').hidden = false;
+});
+
+$('cancelChange').addEventListener('click', () => {
+  const saved = loadSaved();
+  if (saved) {
+    applySettings(saved);
+    showSaved(saved);
+  } else {
+    showForm();
+  }
+});
+
+$('continueSaved').addEventListener('click', () => {
+  const saved = loadSaved();
+  if (saved) beginPractice(saved);
+  else {
+    showForm();
+    $('status').textContent = 'Please select your practice settings again.';
+  }
+});
+
+const themeToggle = $('themeToggle');
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  themeToggle.textContent = isDark ? '☀' : '☾';
+  localStorage.setItem('sikshora-theme', isDark ? 'dark' : 'light');
+});
+
+if (localStorage.getItem('sikshora-theme') === 'dark') {
+  document.body.classList.add('dark');
+  themeToggle.textContent = '☀';
+}
+
+const saved = loadSaved();
+if (saved) {
+  applySettings(saved);
+  showSaved(saved);
+} else {
+  fillExams('SSC', 'CHSL');
+  updateSummary();
+}
+</script>
+</body>
+</html>
