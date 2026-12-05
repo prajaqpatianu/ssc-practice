@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,6 +24,8 @@
   --bg:#f7f9fd;
   --card:#ffffff;
   --soft:#eef2ff;
+  --green-bg:#e8f8ef;
+  --green-ink:#117a43;
   --shadow:0 14px 38px rgba(24,43,91,.07);
 }
 body.dark {
@@ -35,6 +36,8 @@ body.dark {
   --bg:#0c1328;
   --card:#151f3b;
   --soft:#202c4c;
+  --green-bg:#143628;
+  --green-ink:#5ce09b;
   --shadow:0 14px 38px rgba(0,0,0,.2);
 }
 *{box-sizing:border-box}
@@ -60,9 +63,10 @@ header{
   justify-content:space-between;gap:20px;
 }
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;color:var(--navy)}
-.brand img{width:42px;height:42px;object-fit:contain}
-.nav-links{display:flex;align-items:center;gap:25px;font-size:14px;font-weight:600}
+.brand img{width:42px;height:42px;object-fit:contain;border-radius:8px}
+.nav-links{display:flex;align-items:center;gap:24px;font-size:14px;font-weight:600}
 .nav-links a:hover{color:var(--blue)}
+.nav-links a.nav-cta{color:var(--blue);font-weight:700}
 .nav-actions{display:flex;align-items:center;gap:10px}
 .theme-btn,.menu-btn{
   border:1px solid var(--line);background:var(--card);
@@ -77,7 +81,7 @@ header{
 }
 .btn:hover{background:var(--blue-dark);transform:translateY(-2px)}
 .btn-outline{background:transparent;color:var(--blue);border:1px solid var(--blue)}
-.btn-outline:hover{color:white}
+.btn-outline:hover{background:var(--blue);color:white}
 .hero{padding:88px 0 78px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:45px;align-items:center}
 .eyebrow{
@@ -121,12 +125,17 @@ section{padding:75px 0}
 .feature h3,.exam-card h3{margin:0 0 8px;font-size:17px}
 .feature p,.exam-card p,.info-card p{margin:0;color:var(--muted);font-size:14px}
 .exam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.exam-card{transition:.2s}
+.exam-card{display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.exam-card.active-card{border-color:#93adff}
 .exam-card:hover{transform:translateY(-4px);border-color:#b9c8ff}
 .exam-icon{font-size:27px;margin-bottom:12px}
+.exam-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
 .exam-label{
-  display:inline-block;margin-top:15px;font-size:11px;font-weight:700;
+  display:inline-block;font-size:11px;font-weight:700;
   color:var(--blue);background:var(--soft);padding:5px 9px;border-radius:20px;
+}
+.exam-label.live{
+  color:var(--green-ink);background:var(--green-bg);
 }
 .cta-band{
   background:linear-gradient(120deg,#101b3c,#315efb);
@@ -136,14 +145,15 @@ section{padding:75px 0}
 .cta-band h2{font-size:30px;line-height:1.2;margin:0 0 10px}
 .cta-band p{color:#d4ddff;margin:0}
 .cta-band .btn{background:white;color:#2448d8;white-space:nowrap}
+.cta-band .btn:hover{background:#eef2ff}
 .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .info-card h3{margin:0 0 10px}
 .telegram-card{
   background:var(--soft);border:1px solid var(--line);
-  border-radius:20px;padding:30px;text-align:center;
+  border-radius:20px;padding:34px 26px;text-align:center;
 }
 .telegram-card h2{margin:0 0 10px}
-.telegram-card p{color:var(--muted);margin:0 auto 20px;max-width:580px}
+.telegram-card p{color:var(--muted);margin:0 auto 22px;max-width:600px}
 .faq-list{max-width:800px;margin:auto;display:grid;gap:12px}
 .faq-item{padding:0;overflow:hidden}
 .faq-item summary{padding:18px 20px;cursor:pointer;font-weight:700}
@@ -192,7 +202,7 @@ footer a:hover{color:white}
 <header>
   <div class="container nav">
     <a class="brand" href="#home">
-      <img src="assets/sikshora-logo.png" alt="SIKSHORA logo">
+      <img src="assets/sikshora-logo.png" width="42" height="42" alt="SIKSHORA logo">
       <span>SIKSHORA</span>
     </a>
 
@@ -203,11 +213,12 @@ footer a:hover{color:white}
       <a href="#about">About</a>
       <a href="#faq">FAQ</a>
       <a href="#telegram">Telegram</a>
+      <a class="nav-cta" href="dashboard.html">Practice →</a>
     </nav>
 
     <div class="nav-actions">
-      <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☾</button>
-      <button class="menu-btn" id="menuToggle" aria-label="Open menu">☰</button>
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle dark mode">☾</button>
+      <button class="menu-btn" id="menuToggle" aria-label="Open navigation menu">☰</button>
     </div>
   </div>
 </header>
@@ -219,11 +230,11 @@ footer a:hover{color:white}
       <span class="eyebrow">YOUR PREPARATION STARTS HERE</span>
       <h1>Learn Better.<br><span>Prepare Smarter.</span></h1>
       <p>
-        Build your preparation with focused practice, useful learning tools
+        Build your preparation with focused practice, step-by-step explanations
         and a clear path towards your competitive examination goals.
       </p>
       <div class="hero-actions">
-        <a class="btn" href="practice-dashboard.html">Start Practicing →</a>
+        <a class="btn" href="dashboard.html">Start Practicing →</a>
         <a class="btn btn-outline" href="#exams">Explore Exams</a>
       </div>
     </div>
@@ -248,32 +259,32 @@ footer a:hover{color:white}
       <article class="feature">
         <div class="feature-icon">🎯</div>
         <h3>Focused Practice</h3>
-        <p>Work through available question sets and build familiarity with exam-style questions.</p>
+        <p>Work through verified question sets and build familiarity with exam-style questions.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">📊</div>
         <h3>Performance Review</h3>
-        <p>Review your attempts, accuracy and mistakes where result tracking is available.</p>
+        <p>Review your attempts, accuracy, shortcuts and detailed explanations after every session.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">📚</div>
         <h3>Subject-wise Learning</h3>
-        <p>Question sets are intended to be organised by subjects and topics as the question bank expands.</p>
+        <p>Practice Mixed sets or focus individually on Maths, Reasoning, English and GK/GA.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">🔁</div>
         <h3>Smart Revision</h3>
-        <p>Smart revision is planned to help revisit questions and topics that need more attention.</p>
+        <p>Revisit your wrong answers using the Mistake Notebook to strengthen weak areas.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">🌐</div>
         <h3>Language Support</h3>
-        <p>Hindi and English support is being developed. Actual language options depend on the translations available in each question set.</p>
+        <p>English is live now, with Hindi and Bilingual question sets actively being added.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">📱</div>
         <h3>Mobile Friendly</h3>
-        <p>Use a responsive interface designed to work across mobile, tablet and desktop screens.</p>
+        <p>Fast, lightweight interface built for smooth practice on mobile phones and desktops.</p>
       </article>
     </div>
   </div>
@@ -283,50 +294,75 @@ footer a:hover{color:white}
   <div class="container">
     <div class="section-head">
       <h2>Explore examination categories</h2>
-      <p>SIKSHORA is being built around major competitive examination paths.</p>
+      <p>SIKSHORA starts with SSC CHSL and is expanding across major competitive exams.</p>
     </div>
 
     <div class="exam-grid">
+      <a class="exam-card active-card" href="dashboard.html">
+        <div>
+          <div class="exam-icon">🏛️</div>
+          <h3>SSC Examinations</h3>
+          <p>Start practicing SSC CHSL right now. CGL, MTS, GD, CPO and Stenographer sets will follow step by step.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label live">ACTIVE · SSC CHSL</span>
+          <span class="exam-label">PRACTICE NOW →</span>
+        </div>
+      </a>
+
       <article class="exam-card">
-        <div class="exam-icon">🏛️</div>
-        <h3>SSC Examinations</h3>
-        <p>Preparation paths such as CGL, CHSL, MTS, GD, CPO and Stenographer, with question coverage expanding over time.</p>
-        <span class="exam-label">STAFF SELECTION COMMISSION</span>
+        <div>
+          <div class="exam-icon">🚆</div>
+          <h3>Railway Examinations</h3>
+          <p>Railway recruitment paths such as RRB NTPC, Group D, ALP and Technician.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label">ROADMAP · UPCOMING</span>
+        </div>
       </article>
 
       <article class="exam-card">
-        <div class="exam-icon">🚆</div>
-        <h3>Railway Examinations</h3>
-        <p>Railway recruitment paths such as NTPC, Group D, ALP and Technician.</p>
-        <span class="exam-label">RAILWAY RECRUITMENT</span>
+        <div>
+          <div class="exam-icon">🏦</div>
+          <h3>Banking Examinations</h3>
+          <p>Banking exam paths such as IBPS PO, IBPS Clerk, SBI PO and SBI Clerk.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label">ROADMAP · UPCOMING</span>
+        </div>
       </article>
 
       <article class="exam-card">
-        <div class="exam-icon">🏦</div>
-        <h3>Banking Examinations</h3>
-        <p>Banking exam paths such as IBPS, SBI and other public-sector bank recruitment exams.</p>
-        <span class="exam-label">BANKING</span>
+        <div>
+          <div class="exam-icon">📜</div>
+          <h3>State Government Exams</h3>
+          <p>Bihar and other state-level recruitment examinations including BSSC and state PSCs.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label">ROADMAP · UPCOMING</span>
+        </div>
       </article>
 
       <article class="exam-card">
-        <div class="exam-icon">📜</div>
-        <h3>State Government Exams</h3>
-        <p>State-level recruitment examinations, with exam-wise information and preparation resources planned.</p>
-        <span class="exam-label">STATE RECRUITMENT</span>
+        <div>
+          <div class="exam-icon">🇮🇳</div>
+          <h3>Civil Services</h3>
+          <p>UPSC and state civil services preparation categories with structured resources planned.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label">ROADMAP · UPCOMING</span>
+        </div>
       </article>
 
       <article class="exam-card">
-        <div class="exam-icon">🇮🇳</div>
-        <h3>Civil Services</h3>
-        <p>UPSC and state civil services preparation categories, with structured resources planned for future expansion.</p>
-        <span class="exam-label">CIVIL SERVICES</span>
-      </article>
-
-      <article class="exam-card">
-        <div class="exam-icon">🛡️</div>
-        <h3>Defence Examinations</h3>
-        <p>Defence recruitment and entrance exam categories such as NDA, CDS, AFCAT and other pathways.</p>
-        <span class="exam-label">DEFENCE</span>
+        <div>
+          <div class="exam-icon">🛡️</div>
+          <h3>Defence Examinations</h3>
+          <p>Defence recruitment and entrance exam categories such as NDA, CDS and Agniveer.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label">ROADMAP · UPCOMING</span>
+        </div>
       </article>
     </div>
   </div>
@@ -337,9 +373,9 @@ footer a:hover{color:white}
     <div class="cta-band">
       <div>
         <h2>Ready to begin your preparation?</h2>
-        <p>Open the practice dashboard and explore the question sets currently available.</p>
+        <p>Open the practice dashboard, choose your subject, and start solving right away.</p>
       </div>
-      <a class="btn" href="practice-dashboard.html">Start Practicing →</a>
+      <a class="btn" href="dashboard.html">Start Practicing →</a>
     </div>
   </div>
 </section>
@@ -364,9 +400,8 @@ footer a:hover{color:white}
       <article class="info-card">
         <h3>Our Direction</h3>
         <p>
-          We are starting with a focused question bank and building towards
-          wider exam coverage, better progress tracking and more helpful
-          preparation features over time.
+          We are starting with a verified SSC CHSL question bank and building towards
+          Hindi &amp; bilingual support, wider exam coverage, and deeper progress tracking over time.
         </p>
       </article>
     </div>
@@ -377,13 +412,13 @@ footer a:hover{color:white}
   <div class="container">
     <div class="telegram-card">
       <div class="feature-icon" style="margin:0 auto 14px">✈️</div>
-      <h2>Join SIKSHORA on Telegram</h2>
+      <h2>Practice Daily on Telegram</h2>
       <p>
-        Connect with the SIKSHORA Telegram community for bot-based practice
-        and platform updates.
+        Use <strong>@Sikshorabot</strong> for Quick 10 daily quizzes, daily study reminders,
+        streak tracking, and your automatic Mistake Notebook right inside Telegram.
       </p>
       <a class="btn" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">
-        Open Telegram Bot →
+        Open @Sikshorabot →
       </a>
     </div>
   </div>
@@ -399,32 +434,32 @@ footer a:hover{color:white}
     <div class="faq-list">
       <details class="faq-item">
         <summary>What is SIKSHORA?</summary>
-        <p>SIKSHORA is a competitive examination preparation platform focused on question practice and learning resources.</p>
+        <p>SIKSHORA is a competitive examination preparation platform focused on verified question practice, clear explanations, and smart revision.</p>
       </details>
 
       <details class="faq-item">
         <summary>Which exams are supported right now?</summary>
-        <p>The platform is being developed with SSC-first question coverage. Other exam categories are part of the broader roadmap and should not be treated as fully available yet.</p>
+        <p>SSC CHSL is currently active. Other SSC, Railway, Banking, Defence and State-level exam categories are on our roadmap and will unlock as verified question banks are added.</p>
       </details>
 
       <details class="faq-item">
         <summary>How do I start practising?</summary>
-        <p>Select the Start Practicing button to open the practice dashboard. Choose from the exams and question sets currently available.</p>
+        <p>Tap Start Practicing to open the dashboard, pick your subject and question count, and begin your session immediately.</p>
       </details>
 
       <details class="faq-item">
         <summary>Are Hindi and English both available?</summary>
-        <p>Hindi and English support is being developed. Language availability depends on the translations available in each question set.</p>
+        <p>English is available right now. Hindi and Bilingual question sets are actively being prepared and will appear as soon as translations are verified.</p>
       </details>
 
       <details class="faq-item">
         <summary>Can I use SIKSHORA on my phone?</summary>
-        <p>Yes. The website is designed to adjust to mobile, tablet and desktop screen sizes.</p>
+        <p>Yes. Both the website and the @Sikshorabot Telegram bot are designed primarily for smooth smartphone usage.</p>
       </details>
 
       <details class="faq-item">
         <summary>Will my progress sync across devices?</summary>
-        <p>Account-based progress syncing across devices is planned and will become available after the backend is ready.</p>
+        <p>Student accounts with cross-device progress syncing are planned once the core question bank and practice tools are complete.</p>
       </details>
     </div>
   </div>
@@ -443,6 +478,7 @@ footer a:hover{color:white}
       <div>
         <h4>Explore</h4>
         <div class="footer-links">
+          <a href="dashboard.html">Practice Dashboard</a>
           <a href="#features">Features</a>
           <a href="#exams">Examination Categories</a>
           <a href="#about">About Us</a>
@@ -453,8 +489,8 @@ footer a:hover{color:white}
       <div>
         <h4>Connect</h4>
         <div class="footer-links">
-          <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Telegram Bot</a>
-          <a href="mailto:contact@sikshora.in">Contact</a>
+          <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Telegram Bot (@Sikshorabot)</a>
+          <a href="#telegram">Community &amp; Updates</a>
         </div>
       </div>
     </div>
@@ -470,8 +506,15 @@ const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 const themeToggle = document.getElementById("themeToggle");
 
-menuToggle.addEventListener("click", () => {
+menuToggle.addEventListener("click", (e) => {
+  e.stopPropagation();
   navLinks.classList.toggle("open");
+});
+
+document.addEventListener("click", (e) => {
+  if (!navLinks.contains(e.target) && e.target !== menuToggle) {
+    navLinks.classList.remove("open");
+  }
 });
 
 navLinks.querySelectorAll("a").forEach(link => {
