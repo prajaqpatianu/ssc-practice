@@ -5,14 +5,225 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1530">
 <title>SIKSHORA | Practice</title>
+<link rel="icon" type="image/png" href="assets/sikshora-icon.png">
+<link rel="apple-touch-icon" href="assets/sikshora-icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6fc;--panel:#fff;--ink:#17233d;--muted:#71809b;--line:#e3e9f3;--navy:#10234b;--blue:#2458c6;--blue2:#eaf0ff;--green:#159768;--greenbg:#e6f7ef;--red:#d94a58;--redbg:#fff0f1;--amber:#d48b18;--amberbg:#fff5df;--shadow:0 12px 36px rgba(22,42,80,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans Devanagari",Arial,sans-serif;min-height:100vh}button{font:inherit;cursor:pointer}.app{max-width:1240px;margin:auto;padding:18px 22px 42px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand-wrap{display:flex;align-items:center;gap:11px}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#17366f,#2d69dc);color:white;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 7px 16px #2458c633}.brand{font-weight:800;font-size:19px;letter-spacing:-.5px;color:var(--navy)}.tagline{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.3px}.top-actions{display:flex;align-items:center;gap:9px}.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:11px;font-weight:650;font-size:13px;transition:.18s}.btn:hover{border-color:#9db4e8;transform:translateY(-1px)}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn.soft{background:var(--blue2);border-color:#dce6ff;color:var(--blue)}.btn.danger{background:var(--redbg);border-color:#ffd9dc;color:var(--red)}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.exam-chip{font-size:12px;color:#34517f;background:#edf2fb;border:1px solid #dfe7f5;padding:8px 12px;border-radius:30px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:17px;align-items:start}.main-col,.side-col{min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.summary{padding:15px 18px;margin-bottom:15px}.summary-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;font-weight:700}.muted{color:var(--muted);font-weight:500}.progress{height:7px;background:#edf1f7;border-radius:20px;overflow:hidden}.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2458c6,#5b8df0);border-radius:20px;transition:width .2s}.question-panel{padding:24px}.q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px}.subject{background:#edf3ff;color:#315ba8;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:750}.difficulty{font-size:11px;color:var(--muted)}.q-title{font-size:clamp(18px,2.5vw,24px);line-height:1.65;font-weight:700;white-space:pre-wrap;margin:0 0 22px}.options{display:grid;gap:11px}.option{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px;min-height:59px;color:var(--ink);transition:.15s}.option:hover{border-color:#9bb4e8;background:#fbfcff}.option.selected{border-color:var(--blue);background:#eff4ff;box-shadow:0 0 0 2px #2458c610}.opt-letter{width:31px;height:31px;flex:0 0 31px;border-radius:9px;background:#f0f3f8;color:#53627b;display:grid;place-items:center;font-size:12px;font-weight:800}.option.selected .opt-letter{background:var(--blue);color:white}.opt-text{font-size:14px;line-height:1.55;white-space:pre-wrap}.q-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.q-tools .btn{font-size:12px}.controls{display:flex;gap:9px;margin-top:18px}.controls .btn{flex:1}.side-col{position:sticky;top:14px}.side-panel{padding:17px;margin-bottom:14px}.timer-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}.timer{font-size:27px;font-weight:800;letter-spacing:1px;color:var(--navy);font-variant-numeric:tabular-nums}.timer.warning{color:var(--red)}.side-title{font-size:13px;font-weight:800;margin-bottom:13px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 6px;margin:13px 0 16px}.legend-item{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}.dot{width:12px;height:12px;border-radius:4px;background:#edf0f5;border:1px solid #dce2eb}.dot.answered{background:var(--green);border-color:var(--green)}.dot.review{background:#fff0c9;border-color:#e9bd62}.dot.both{background:#8b67d9;border-color:#8b67d9}.dot.current{background:#eaf0ff;border:2px solid var(--blue)}.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.pbtn{height:36px;border:1px solid var(--line);border-radius:9px;background:#f7f8fb;color:#58667e;font-size:11px;font-weight:750}.pbtn.answered{background:var(--green);border-color:var(--green);color:white}.pbtn.review{background:#fff0c9;border-color:#e9bd62;color:#86580d}.pbtn.both{background:#8b67d9;border-color:#8b67d9;color:white}.pbtn.current{outline:2px solid var(--blue);outline-offset:2px}.side-submit{width:100%;margin-top:16px;padding:13px}.loading,.message{padding:55px 20px;text-align:center;color:var(--muted)}.spinner{width:30px;height:30px;border:3px solid #e5ebf5;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}@keyframes spin{to{transform:rotate(360deg)}}.hidden{display:none!important}.result{max-width:900px;margin:20px auto}.result-head{text-align:center;padding:30px 20px;margin-bottom:15px}.result-head h1{font-size:22px;margin:0 0 8px}.score{font-size:54px;font-weight:850;color:var(--navy);margin:12px 0 4px}.accuracy{font-weight:750;color:var(--green)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.stat{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:13px 6px}.stat strong{display:block;font-size:21px}.stat small{color:var(--muted);font-size:11px}.review-list{padding:20px}.review-list h2{font-size:17px;margin:0 0 15px}.review-item{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0}.review-q{font-weight:700;line-height:1.55;margin-bottom:9px}.answer-line{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}.correct{color:var(--green)}.wrong{color:var(--red)}.explanation{background:#f6f8fc;border-left:3px solid #8da8df;padding:11px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:10px}.result-actions{display:flex;gap:9px;margin-top:16px}.result-actions .btn{flex:1}.modal-backdrop{position:fixed;inset:0;background:#0d193b88;display:grid;place-items:center;padding:18px;z-index:10}.modal{width:min(440px,100%);background:white;border-radius:17px;padding:22px;box-shadow:0 25px 80px #07142d44}.modal h3{margin:0 0 8px;font-size:18px}.modal p{font-size:13px;line-height:1.6;color:var(--muted)}.modal-stats{background:#f5f7fb;border-radius:11px;padding:12px;margin:15px 0;font-size:12px;line-height:1.9}.modal-actions{display:flex;gap:9px}.modal-actions .btn{flex:1}.footer{text-align:center;color:#9aa5b8;font-size:10px;margin-top:22px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.side-col{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px}.side-panel{margin:0}.palette-panel{grid-column:1/-1}.palette{grid-template-columns:repeat(8,1fr)}}
-@media(max-width:560px){.app{padding:13px 12px 30px}.topbar{align-items:flex-start}.brand{font-size:17px}.brand-mark{width:38px;height:38px}.tagline{font-size:9px}.exam-chip{display:none}.btn{padding:10px 11px;font-size:12px}.question-panel{padding:17px}.q-title{font-size:18px}.option{padding:11px;min-height:54px}.opt-text{font-size:13px}.side-col{grid-template-columns:1fr}.palette{grid-template-columns:repeat(6,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.controls{flex-wrap:wrap}.controls .btn{min-width:30%}.result-actions{flex-direction:column}}
+:root{
+  --bg:#f3f6fc;
+  --panel:#ffffff;
+  --ink:#17233d;
+  --muted:#71809b;
+  --line:#e3e9f3;
+  --navy:#10234b;
+  --blue:#2458c6;
+  --blue2:#eaf0ff;
+  --green:#159768;
+  --greenbg:#e6f7ef;
+  --red:#d94a58;
+  --redbg:#fff0f1;
+  --amber:#d48b18;
+  --amberbg:#fff5df;
+  --soft:#f7f9fd;
+  --shadow:0 12px 36px rgba(22,42,80,.07);
+}
+body.dark{
+  --bg:#0c1328;
+  --panel:#151f3b;
+  --ink:#edf1ff;
+  --muted:#aab5ce;
+  --line:#303b59;
+  --navy:#edf1ff;
+  --blue:#4f7df3;
+  --blue2:#202c4c;
+  --green:#38c993;
+  --greenbg:#143628;
+  --red:#f26b78;
+  --redbg:#381a22;
+  --amber:#f0b24b;
+  --amberbg:#362914;
+  --soft:#1b2647;
+  --shadow:0 12px 36px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,"Noto Sans Devanagari",Arial,sans-serif;
+  min-height:100vh;
+  transition:background .25s,color .25s;
+}
+button{font:inherit;cursor:pointer}
+a{text-decoration:none}
+.app{max-width:1240px;margin:auto;padding:18px 22px 42px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.brand-wrap{display:flex;align-items:center;gap:11px}
+.brand-mark{
+  width:42px;height:42px;border-radius:13px;
+  background:linear-gradient(145deg,#17366f,#2d69dc);
+  color:white;display:grid;place-items:center;
+  font-weight:800;font-size:20px;box-shadow:0 7px 16px #2458c633;
+}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.5px;color:var(--navy)}
+.tagline{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.3px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  padding:10px 14px;border-radius:11px;font-weight:650;font-size:13px;transition:.18s;
+}
+.btn:hover{border-color:#9db4e8;transform:translateY(-1px)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn.soft{background:var(--blue2);border-color:var(--line);color:var(--blue)}
+.btn.danger{background:var(--redbg);border-color:#ffd9dc;color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.exam-chip{
+  font-size:12px;color:var(--blue);background:var(--blue2);
+  border:1px solid var(--line);padding:8px 12px;border-radius:30px;font-weight:600;
+}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:17px;align-items:start}
+.main-col,.side-col{min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.summary{padding:15px 18px;margin-bottom:15px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;font-weight:700}
+.muted{color:var(--muted);font-weight:500}
+.progress{height:7px;background:var(--soft);border-radius:20px;overflow:hidden}
+.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2458c6,#5b8df0);border-radius:20px;transition:width .2s}
+.question-panel{padding:24px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px}
+.subject{background:var(--blue2);color:var(--blue);border-radius:30px;padding:7px 11px;font-size:11px;font-weight:750}
+.difficulty{font-size:11px;color:var(--muted)}
+.q-title{font-size:clamp(18px,2.5vw,24px);line-height:1.65;font-weight:700;white-space:pre-wrap;margin:0 0 22px}
+.options{display:grid;gap:11px}
+.option{
+  width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  padding:13px 15px;min-height:59px;color:var(--ink);transition:.15s;
+}
+.option:hover{border-color:#9bb4e8;background:var(--soft)}
+.option.selected{border-color:var(--blue);background:var(--blue2);box-shadow:0 0 0 2px #2458c615}
+.opt-letter{
+  width:31px;height:31px;flex:0 0 31px;border-radius:9px;
+  background:var(--soft);color:var(--muted);display:grid;place-items:center;
+  font-size:12px;font-weight:800;
+}
+.option.selected .opt-letter{background:var(--blue);color:white}
+.opt-text{font-size:14px;line-height:1.55;white-space:pre-wrap}
+.q-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.q-tools .btn{font-size:12px}
+.controls{display:flex;gap:9px;margin-top:18px}
+.controls .btn{flex:1}
+.side-col{position:sticky;top:14px}
+.side-panel{padding:17px;margin-bottom:14px}
+.timer-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+.timer{font-size:27px;font-weight:800;letter-spacing:1px;color:var(--navy);font-variant-numeric:tabular-nums}
+.timer.warning{color:var(--red)}
+.side-title{font-size:13px;font-weight:800;margin-bottom:13px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 6px;margin:13px 0 16px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}
+.dot{width:12px;height:12px;border-radius:4px;background:var(--soft);border:1px solid var(--line)}
+.dot.answered{background:var(--green);border-color:var(--green)}
+.dot.review{background:var(--amberbg);border-color:#e9bd62}
+.dot.both{background:#8b67d9;border-color:#8b67d9}
+.dot.current{background:var(--blue2);border:2px solid var(--blue)}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pbtn{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:750}
+.pbtn.answered{background:var(--green);border-color:var(--green);color:white}
+.pbtn.review{background:var(--amberbg);border-color:#e9bd62;color:var(--amber)}
+.pbtn.both{background:#8b67d9;border-color:#8b67d9;color:white}
+.pbtn.current{outline:2px solid var(--blue);outline-offset:2px}
+.side-submit{width:100%;margin-top:16px;padding:13px}
+.loading,.message{padding:48px 22px;text-align:center;color:var(--muted);max-width:680px;margin:18px auto}
+.spinner{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+.result{max-width:900px;margin:20px auto}
+.result-head{text-align:center;padding:30px 20px;margin-bottom:15px}
+.result-head h1{font-size:22px;margin:0 0 8px;color:var(--navy)}
+.score{font-size:54px;font-weight:850;color:var(--navy);margin:12px 0 4px}
+.accuracy{font-weight:750;color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px 6px}
+.stat strong{display:block;font-size:21px;color:var(--navy)}
+.stat small{color:var(--muted);font-size:11px}
+.tg-promo-card{
+  background:linear-gradient(135deg,#101b3c,#2458c6);
+  color:#ffffff;
+  border-radius:17px;
+  padding:24px 22px;
+  margin-bottom:15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  box-shadow:var(--shadow);
+}
+.tg-promo-card h2{margin:0 0 6px;font-size:19px;color:#ffffff}
+.tg-promo-card p{margin:0;font-size:13px;line-height:1.6;color:#dce5ff;max-width:560px}
+.tg-promo-btn{
+  background:#ffffff;
+  color:#17366f;
+  padding:13px 20px;
+  border-radius:12px;
+  font-weight:800;
+  font-size:13px;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.2s;
+}
+.tg-promo-btn:hover{background:#eef2ff;transform:translateY(-2px)}
+.review-list{padding:20px}
+.review-list h2{font-size:17px;margin:0 0 15px;color:var(--navy)}
+.review-item{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0}
+.review-q{font-weight:700;line-height:1.55;margin-bottom:9px;white-space:pre-wrap}
+.answer-line{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.correct{color:var(--green)}
+.wrong{color:var(--red)}
+.explanation{background:var(--soft);border-left:3px solid var(--blue);padding:11px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:10px;white-space:pre-wrap}
+.result-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.result-actions .btn{flex:1;min-width:170px}
+.limit-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.modal-backdrop{position:fixed;inset:0;background:#0d193b88;display:grid;place-items:center;padding:18px;z-index:10}
+.modal{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 25px 80px #07142d44}
+.modal h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
+.modal p{font-size:13px;line-height:1.6;color:var(--muted)}
+.modal-stats{background:var(--soft);border-radius:11px;padding:12px;margin:15px 0;font-size:12px;line-height:1.9}
+.modal-actions{display:flex;gap:9px}
+.modal-actions .btn{flex:1}
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .side-col{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .side-panel{margin:0}
+  .palette-panel{grid-column:1/-1}
+  .palette{grid-template-columns:repeat(8,1fr)}
+  .tg-promo-card{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:560px){
+  .app{padding:13px 12px 30px}
+  .topbar{align-items:center}
+  .brand{font-size:17px}
+  .brand-mark{width:38px;height:38px}
+  .tagline{font-size:9px}
+  .exam-chip{display:none}
+  .btn{padding:10px 11px;font-size:12px}
+  .question-panel{padding:17px}
+  .q-title{font-size:18px}
+  .option{padding:11px;min-height:54px}
+  .opt-text{font-size:13px}
+  .side-col{grid-template-columns:1fr}
+  .palette{grid-template-columns:repeat(6,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .controls{flex-wrap:wrap}
+  .controls .btn{min-width:30%}
+  .result-actions{flex-direction:column}
+  .tg-promo-btn{width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -24,7 +235,8 @@
     </div>
     <div class="top-actions">
       <span class="exam-chip" id="examBadge">Loading exam…</span>
-      <button class="btn" id="backBtn" type="button">← Back to Setup</button>
+      <button class="btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+      <button class="btn" id="backBtn" type="button">← Dashboard</button>
     </div>
   </header>
 
@@ -75,7 +287,7 @@
 
   <section id="resultScreen" class="result hidden">
     <div class="panel result-head">
-      <div class="muted">PRACTICE SESSION COMPLETED</div>
+      <div class="muted">FREE DAILY PRACTICE SESSION COMPLETED</div>
       <h1 id="resultTitle">Your Result</h1>
       <div class="score" id="finalScore">0/0</div>
       <div class="accuracy" id="finalAccuracy">Accuracy 0%</div>
@@ -86,53 +298,69 @@
         <div class="stat"><strong id="timeTaken">00:00</strong><small>Time taken</small></div>
       </div>
     </div>
-    <div class="panel review-list"><h2>Review Your Answers</h2><div id="reviewAnswers"></div>
-      <div class="result-actions"><button class="btn" id="resultBackBtn" type="button">← Back to Setup</button><button class="btn primary" id="restartBtn" type="button">Practice Again</button></div>
+
+    <div class="tg-promo-card">
+      <div>
+        <h2>✈️ Want to keep practicing today?</h2>
+        <p>
+          You've completed today's free website session! Continue practicing on our Telegram Bot
+          <strong>@Sikshorabot</strong> for Quick 10 quizzes, daily streaks, smart reminders, and your automatic Mistake Notebook.
+        </p>
+      </div>
+      <a class="tg-promo-btn" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">
+        Open @Sikshorabot →
+      </a>
+    </div>
+
+    <div class="panel review-list">
+      <h2>Review Your Answers</h2>
+      <div id="reviewAnswers"></div>
+      <div class="result-actions">
+        <button class="btn" id="resultBackBtn" type="button">← Back to Dashboard</button>
+        <button class="btn soft" id="shareScoreBtn" type="button">📤 Share Score</button>
+        <a class="btn primary" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">✈️ Continue on Telegram</a>
+      </div>
     </div>
   </section>
+
   <div class="footer">SIKSHORA · Learn. Practice. Progress.</div>
 </div>
 
 <div class="modal-backdrop hidden" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h3 id="modalTitle">Submit your test?</h3>
-    <p>Once submitted, you cannot change your answers in this attempt.</p>
+    <p>Once submitted, your answers will be checked and you cannot change them in this attempt.</p>
     <div class="modal-stats" id="submitSummary"></div>
-    <div class="modal-actions"><button class="btn" id="cancelSubmit" type="button">Continue Test</button><button class="btn primary" id="confirmSubmit" type="button">Submit Test</button></div>
+    <div class="modal-actions">
+      <button class="btn" id="cancelSubmit" type="button">Continue Test</button>
+      <button class="btn primary" id="confirmSubmit" type="button">Submit Test</button>
+    </div>
   </div>
 </div>
 
 <script>
 "use strict";
 
-/*
-  QUESTION API CONFIGURATION
-  --------------------------
-  Set QUESTION_API_URL to the exact public GET endpoint exposed by your
-  Cloudflare Worker. Do not use the Worker root URL unless it returns questions.
-  Expected response:
-    [ { question, options:["A","B","C","D"], answer:"A", exam:[...],
-        subject, difficulty, explanation, language } ]
-  or { "questions": [ ... ] }
+const API_BASE = window.SIKSHORA_CONFIG?.API_BASE || "https://ssc-practice-bot.anuragkumarjmi01.workers.dev";
+const QUESTION_API_URL = window.SIKSHORA_CONFIG?.QUESTION_API_URL || (API_BASE + "/api/questions");
+const SUBMIT_API_URL = window.SIKSHORA_CONFIG?.SUBMIT_API_URL || (API_BASE + "/api/submit");
+const TELEGRAM_BOT_URL = "https://t.me/Sikshorabot";
 
-  Example configuration can be added before this script:
-    window.SIKSHORA_CONFIG = { QUESTION_API_URL: "YOUR_REAL_API_ENDPOINT" };
-
-  This page intentionally does not fetch questions.json or modify your bank.
-*/
-const QUESTION_API_URL = window.SIKSHORA_CONFIG?.QUESTION_API_URL || "https://ssc-practice-bot.anuragkumarjmi01.workers.dev/api/questions";
 const STORAGE = {
   exam: "ssc_exam",
   language: "ssc_language",
   setup: "ssc_setup_done",
-  history: "ssc_attempt_history"
+  history: "ssc_attempt_history",
+  mistakes: "sikshora_web_mistakes",
+  dailyPrefix: "sikshora_web_daily_used_"
 };
+
 const DEFAULT_DURATION_MINUTES = 60;
 const MAX_QUESTIONS = 50;
+const LETTERS = ["A", "B", "C", "D"];
+
 let requestedQuestionCount = 40;
 let activeSession = null;
-const LETTERS = ["A","B","C","D"];
-
 let quizQuestions = [];
 let answers = [];
 let marked = [];
@@ -142,91 +370,197 @@ let remainingSeconds = durationSeconds;
 let timerInterval = null;
 let startedAt = 0;
 let finished = false;
+let submitting = false;
+let latestScoreSummary = null;
 
 const $ = id => document.getElementById(id);
 const readStore = key => { try { return localStorage.getItem(key); } catch { return null; } };
-const writeStore = (key,value) => { try { localStorage.setItem(key,value); return true; } catch { return false; } };
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function goBack(){ window.location.href = "practice-dashboard.html"; }
-$("backBtn").addEventListener("click",goBack);
-$("resultBackBtn").addEventListener("click",goBack);
+const writeStore = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
 
-function showError(title,detail){
+function getIndiaDateKey() {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    return `${map.year}-${map.month}-${map.day}`;
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function dailyLimitKey() {
+  return STORAGE.dailyPrefix + getIndiaDateKey();
+}
+
+function hasUsedFreeDailyWebTest() {
+  return readStore(dailyLimitKey()) === "1";
+}
+
+function markFreeDailyWebTestUsed() {
+  writeStore(dailyLimitKey(), "1");
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+$("backBtn").addEventListener("click", goBack);
+$("resultBackBtn").addEventListener("click", goBack);
+
+// Theme sync
+const themeToggle = $("themeToggle");
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+  themeToggle.textContent = isDark ? "☀" : "☾";
+  writeStore("sikshora-theme", isDark ? "dark" : "light");
+});
+if (readStore("sikshora-theme") === "dark") {
+  document.body.classList.add("dark");
+  themeToggle.textContent = "☀";
+}
+
+function showDailyLimitTelegramScreen() {
+  $("loadingBox").classList.add("hidden");
+  $("quizScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("errorBox").classList.remove("hidden");
+  $("errorBox").innerHTML = `
+    <div style="font-size:40px;margin-bottom:12px">✈️</div>
+    <strong style="display:block;font-size:20px;color:var(--navy);margin-bottom:10px">
+      Today's Free Website Practice is Complete!
+    </strong>
+    <p style="max-width:520px;margin:0 auto 12px;line-height:1.65">
+      You have already used your 1 free website practice session for today. Come back tomorrow for another free web session — or continue practicing right now on our Telegram Bot!
+    </p>
+    <p style="max-width:520px;margin:0 auto;font-size:13px">
+      On <strong>@Sikshorabot</strong> you get Quick 10 quizzes, daily streaks, smart reminders, and an automatic Mistake Notebook.
+    </p>
+    <div class="limit-actions">
+      <a class="btn primary" href="${TELEGRAM_BOT_URL}" target="_blank" rel="noopener">✈️ Practice on @Sikshorabot →</a>
+      <button class="btn" type="button" onclick="goBack()">← Back to Dashboard</button>
+    </div>
+  `;
+}
+
+function showError(title, detail) {
   $("loadingBox").classList.add("hidden");
   $("quizScreen").classList.add("hidden");
   $("errorBox").classList.remove("hidden");
-  $("errorBox").innerHTML = `<div style="font-size:34px;margin-bottom:12px">⚠️</div><strong style="display:block;color:#17233d;margin-bottom:8px">${escapeHTML(title)}</strong><p>${escapeHTML(detail)}</p><button class="btn primary" style="margin-top:18px" onclick="goBack()">← Back to Setup</button>`;
+  $("errorBox").innerHTML = `
+    <div style="font-size:34px;margin-bottom:12px">⚠️</div>
+    <strong style="display:block;color:var(--navy);margin-bottom:8px">${escapeHTML(title)}</strong>
+    <p>${escapeHTML(detail)}</p>
+    <div class="limit-actions">
+      <button class="btn primary" type="button" onclick="goBack()">← Back to Dashboard</button>
+      <a class="btn" href="${TELEGRAM_BOT_URL}" target="_blank" rel="noopener">✈️ Try @Sikshorabot</a>
+    </div>
+  `;
 }
 
-function normalizeQuestions(payload){
+function normalizeQuestions(payload) {
   const list = Array.isArray(payload) ? payload : payload?.questions;
-  if(!Array.isArray(list)) throw new Error("API response format is not valid. Expected an array of questions or { questions: [...] }.");
-  return list.filter(q => q && typeof q.question === "string" && Array.isArray(q.options) && q.options.length >= 2);
+  if (!Array.isArray(list)) {
+    throw new Error("Invalid question response format from server.");
+  }
+  return list.filter(q => q && q.id && typeof q.question === "string" && Array.isArray(q.options) && q.options.length >= 2);
 }
 
-async function loadQuestions(exam,language,count){
-  if(!QUESTION_API_URL){
-    throw new Error("Cloudflare question API URL abhi configure nahi hai. Worker ka exact public questions endpoint QUESTION_API_URL mein set karna hoga. Worker root URL ko guess karke use nahi kiya gaya hai.");
-  }
+async function loadQuestions(exam, subject, language, count) {
   const url = new URL(QUESTION_API_URL);
-  url.searchParams.set("exam",exam);
-  url.searchParams.set("language",language);
-  const subject = readStore("ssc_subject");
-  if(subject && subject !== "MIXED") url.searchParams.set("subject",subject);
-  url.searchParams.set("limit",String(Math.min(Math.max(Number(count)||40,1),MAX_QUESTIONS)));
-  const response = await fetch(url.toString(),{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
-  if(!response.ok) throw new Error(`Question API request failed (${response.status}). Worker endpoint aur CORS settings check karein.`);
+  url.searchParams.set("exam", exam);
+  url.searchParams.set("language", language);
+  if (subject && subject !== "MIXED") {
+    url.searchParams.set("subject", subject);
+  }
+  url.searchParams.set("limit", String(Math.min(Math.max(Number(count) || 40, 1), MAX_QUESTIONS)));
+
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: { "Accept": "application/json" },
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(`Question API request failed (${response.status}). Please try again.`);
+  }
+
   const payload = await response.json();
   let list = normalizeQuestions(payload);
+
   list = list.filter(q => {
     const exams = Array.isArray(q.exam) ? q.exam : (q.exam ? [q.exam] : []);
     const normalize = value => String(value || "").toUpperCase().replace(/^SSC\s*/, "").replace(/[^A-Z0-9]/g, "");
-    const examMatch = !exams.length || exams.some(value => normalize(value) === normalize(exam));
-    return examMatch;
+    return !exams.length || exams.some(value => normalize(value) === normalize(exam));
   });
-  if(!list.length) throw new Error("Selected exam aur language ke liye API se koi valid question nahi mila.");
-  return shuffle(list).slice(0,Math.min(Math.max(Number(count)||40,1),MAX_QUESTIONS));
+
+  if (!list.length) {
+    throw new Error("No questions are available for the selected exam, subject, and language yet.");
+  }
+
+  return shuffle(list).slice(0, Math.min(Math.max(Number(count) || 40, 1), MAX_QUESTIONS));
 }
-function shuffle(items){
-  const arr=[...items];
-  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+
+function shuffle(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
   return arr;
 }
 
-async function init(){
-  // Dashboard's canonical session object is the source of truth.
-  // Legacy keys are synchronized by practice-dashboard.html as a fallback.
+async function init() {
+  const params = new URLSearchParams(window.location.search);
   let session = null;
   try { session = JSON.parse(readStore("sikshoraSession") || "null"); } catch {}
 
-  const legacyExam = readStore(STORAGE.exam);
-  const legacyLanguage = readStore(STORAGE.language);
-  const setupDone = readStore(STORAGE.setup);
+  const exam = String(params.get("exam") || session?.exam || readStore(STORAGE.exam) || "").trim();
+  const rawLanguage = String(params.get("language") || session?.language || readStore(STORAGE.language) || "en").trim().toLowerCase();
+  const language = ({ english: "en", hindi: "hi", bilingual: "both" })[rawLanguage] || rawLanguage;
+  const subject = String(params.get("subject") || session?.subject || readStore("ssc_subject") || "MIXED").trim().toUpperCase();
+  requestedQuestionCount = Math.min(Math.max(Number(params.get("count") || session?.count || readStore("ssc_question_count") || 40), 1), MAX_QUESTIONS);
 
-  const exam = String(session?.exam || legacyExam || "").trim();
-  const rawLanguage = String(session?.language || legacyLanguage || "en").trim().toLowerCase();
-  const language = ({english:"en", hindi:"hi", bilingual:"both"})[rawLanguage] || rawLanguage;
-  requestedQuestionCount = Math.min(Math.max(Number(session?.count || readStore("ssc_question_count") || 40),1),MAX_QUESTIONS);
-  activeSession = {exam, language, count:requestedQuestionCount, subject:session?.subject || "MIXED"};
-
-  if(!exam || !["en","hi","both"].includes(language) || (!session && setupDone!=="true")){
-    goBack(); return;
+  if (!exam || !["en", "hi", "both"].includes(language)) {
+    goBack();
+    return;
   }
 
-  // Synchronize all known storage keys so old scripts cannot restore stale Hindi.
-  writeStore(STORAGE.exam,exam);
-  writeStore(STORAGE.language,language);
-  writeStore(STORAGE.setup,"true");
-  writeStore("ssc_question_count",String(requestedQuestionCount));
-  writeStore("ssc_subject",activeSession.subject);
+  activeSession = { exam, language, subject, count: requestedQuestionCount };
 
   const languageLabel = language === "en" ? "English" : language === "hi" ? "Hindi" : "Bilingual";
-  $("examBadge").textContent = `${exam} · ${languageLabel}`;
+  const subjectLabel = subject === "MIXED" ? "Mixed" : subject;
+  $("examBadge").textContent = `${exam} · ${subjectLabel} · ${languageLabel}`;
 
-  try{
-    quizQuestions = await loadQuestions(exam,language,requestedQuestionCount);
+  // Enforce 1 free website practice session per day; suggest Telegram afterwards
+  if (hasUsedFreeDailyWebTest()) {
+    showDailyLimitTelegramScreen();
+    return;
+  }
+
+  writeStore(STORAGE.exam, exam);
+  writeStore(STORAGE.language, language);
+  writeStore(STORAGE.setup, "true");
+  writeStore("ssc_question_count", String(requestedQuestionCount));
+  writeStore("ssc_subject", subject);
+
+  try {
+    quizQuestions = await loadQuestions(exam, subject, language, requestedQuestionCount);
     answers = new Array(quizQuestions.length).fill(null);
     marked = new Array(quizQuestions.length).fill(false);
+
+    // Scale timer proportionally (e.g., 15 mins for 10 questions, 60 mins for 40 questions)
+    durationSeconds = Math.max(10, Math.round((quizQuestions.length / 40) * DEFAULT_DURATION_MINUTES)) * 60;
+    remainingSeconds = durationSeconds;
+
     $("loadingBox").classList.add("hidden");
     $("quizScreen").classList.remove("hidden");
     startedAt = Date.now();
@@ -234,170 +568,375 @@ async function init(){
     renderPalette();
     updateProgress();
     startTimer();
-  }catch(err){
-    console.error("SIKSHORA practice load error:",err);
-    showError("Questions load nahi ho paaye",err.message || "Please try again.");
+  } catch (err) {
+    console.error("SIKSHORA practice load error:", err);
+    showError("Questions load nahi ho paaye", err.message || "Please try again.");
   }
 }
 
-function renderQuestion(){
-  if(finished || !quizQuestions.length)return;
-  const q=quizQuestions[currentIndex];
-  $("questionNumber").textContent=`Question ${currentIndex+1} of ${quizQuestions.length}`;
-  $("subjectName").textContent=q.subject || "General";
-  $("difficulty").textContent=q.difficulty || "Practice";
-  $("questionText").textContent=q.question;
-  const box=$("options");box.innerHTML="";
-  q.options.forEach((option,index)=>{
-    const letter=LETTERS[index] || String(index+1);
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="option"+(answers[currentIndex]===letter?" selected":"");
-    button.setAttribute("aria-pressed",answers[currentIndex]===letter?"true":"false");
-    const badge=document.createElement("span");badge.className="opt-letter";badge.textContent=letter;
-    const text=document.createElement("span");text.className="opt-text";text.textContent=String(option);
-    button.append(badge,text);
-    button.addEventListener("click",()=>{answers[currentIndex]=letter;renderQuestion();renderPalette();updateProgress();});
+function renderQuestion() {
+  if (finished || !quizQuestions.length) return;
+  const q = quizQuestions[currentIndex];
+  $("questionNumber").textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
+  $("subjectName").textContent = q.subject || "General";
+  $("difficulty").textContent = q.difficulty || "Practice";
+  $("questionText").textContent = q.question;
+
+  const box = $("options");
+  box.innerHTML = "";
+  q.options.forEach((option, index) => {
+    const letter = LETTERS[index] || String(index + 1);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "option" + (answers[currentIndex] === letter ? " selected" : "");
+    button.setAttribute("aria-pressed", answers[currentIndex] === letter ? "true" : "false");
+
+    const badge = document.createElement("span");
+    badge.className = "opt-letter";
+    badge.textContent = letter;
+
+    const text = document.createElement("span");
+    text.className = "opt-text";
+    text.textContent = String(option);
+
+    button.append(badge, text);
+    button.addEventListener("click", () => {
+      answers[currentIndex] = letter;
+      renderQuestion();
+      renderPalette();
+      updateProgress();
+    });
     box.appendChild(button);
   });
-  $("prevBtn").disabled=currentIndex===0;
-  $("nextBtn").textContent=currentIndex===quizQuestions.length-1?"Finish & Submit":"Save & Next →";
-  $("reviewBtn").textContent=marked[currentIndex]?"★ Marked for Review":"☆ Mark for Review";
-  $("reviewBtn").classList.toggle("soft",marked[currentIndex]);
+
+  $("prevBtn").disabled = currentIndex === 0;
+  $("nextBtn").textContent = currentIndex === quizQuestions.length - 1 ? "Finish & Submit" : "Save & Next →";
+  $("reviewBtn").textContent = marked[currentIndex] ? "★ Marked for Review" : "☆ Mark for Review";
+  $("reviewBtn").classList.toggle("soft", marked[currentIndex]);
   renderPalette();
   updateProgress();
 }
 
-function renderPalette(){
-  const box=$("palette");box.innerHTML="";
-  quizQuestions.forEach((_,i)=>{
-    const b=document.createElement("button");b.type="button";b.className="pbtn";
-    if(answers[i]!==null && marked[i])b.classList.add("both");
-    else if(answers[i]!==null)b.classList.add("answered");
-    else if(marked[i])b.classList.add("review");
-    if(i===currentIndex)b.classList.add("current");
-    b.textContent=String(i+1);b.setAttribute("aria-label",`Go to question ${i+1}`);
-    b.addEventListener("click",()=>{currentIndex=i;renderQuestion();window.scrollTo({top:0,behavior:"smooth"});});
+function renderPalette() {
+  const box = $("palette");
+  box.innerHTML = "";
+  quizQuestions.forEach((_, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pbtn";
+    if (answers[i] !== null && marked[i]) b.classList.add("both");
+    else if (answers[i] !== null) b.classList.add("answered");
+    else if (marked[i]) b.classList.add("review");
+    if (i === currentIndex) b.classList.add("current");
+    b.textContent = String(i + 1);
+    b.setAttribute("aria-label", `Go to question ${i + 1}`);
+    b.addEventListener("click", () => {
+      currentIndex = i;
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
     box.appendChild(b);
   });
 }
-function updateProgress(){
-  const answered=answers.filter(a=>a!==null).length;
-  $("progressText").textContent=`${answered} of ${quizQuestions.length} answered`;
-  $("progressFill").style.width=`${quizQuestions.length?answered/quizQuestions.length*100:0}%`;
-}
-$("prevBtn").addEventListener("click",()=>{if(currentIndex>0){currentIndex--;renderQuestion();window.scrollTo({top:0,behavior:"smooth"});}});
-$("nextBtn").addEventListener("click",()=>{
-  if(currentIndex<quizQuestions.length-1){currentIndex++;renderQuestion();window.scrollTo({top:0,behavior:"smooth"});}
-  else openSubmitModal();
-});
-$("clearBtn").addEventListener("click",()=>{answers[currentIndex]=null;renderQuestion();});
-$("reviewBtn").addEventListener("click",()=>{marked[currentIndex]=!marked[currentIndex];renderQuestion();});
-$("submitBtn").addEventListener("click",openSubmitModal);
-$("cancelSubmit").addEventListener("click",()=>$("submitModal").classList.add("hidden"));
-$("confirmSubmit").addEventListener("click",()=>{$("submitModal").classList.add("hidden");finishQuiz();});
 
-function openSubmitModal(){
-  const answered=answers.filter(a=>a!==null).length;
-  const unanswered=quizQuestions.length-answered;
-  const review=marked.filter(Boolean).length;
-  $("submitSummary").innerHTML=`Answered: <strong>${answered}</strong><br>Not answered: <strong>${unanswered}</strong><br>Marked for review: <strong>${review}</strong>`;
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  $("progressText").textContent = `${answered} of ${quizQuestions.length} answered`;
+  $("progressFill").style.width = `${quizQuestions.length ? (answered / quizQuestions.length) * 100 : 0}%`;
+}
+
+$("prevBtn").addEventListener("click", () => {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+$("nextBtn").addEventListener("click", () => {
+  if (currentIndex < quizQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    openSubmitModal();
+  }
+});
+
+$("clearBtn").addEventListener("click", () => {
+  answers[currentIndex] = null;
+  renderQuestion();
+});
+
+$("reviewBtn").addEventListener("click", () => {
+  marked[currentIndex] = !marked[currentIndex];
+  renderQuestion();
+});
+
+$("submitBtn").addEventListener("click", openSubmitModal);
+$("cancelSubmit").addEventListener("click", () => $("submitModal").classList.add("hidden"));
+$("confirmSubmit").addEventListener("click", () => {
+  $("submitModal").classList.add("hidden");
+  finishQuiz(false);
+});
+
+function openSubmitModal() {
+  const answered = answers.filter(a => a !== null).length;
+  const unanswered = quizQuestions.length - answered;
+  const review = marked.filter(Boolean).length;
+  $("submitSummary").innerHTML =
+    `Answered: <strong>${answered}</strong><br>` +
+    `Not answered: <strong>${unanswered}</strong><br>` +
+    `Marked for review: <strong>${review}</strong>`;
   $("submitModal").classList.remove("hidden");
 }
 
-function startTimer(){
+function startTimer() {
   updateTimer();
-  timerInterval=setInterval(()=>{
-    if(finished)return;
+  timerInterval = setInterval(() => {
+    if (finished) return;
     remainingSeconds--;
     updateTimer();
-    if(remainingSeconds<=0){clearInterval(timerInterval);finishQuiz(true);}
-  },1000);
-}
-function formatTime(seconds){
-  const s=Math.max(0,seconds|0),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
-  return h>0?`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
-}
-function updateTimer(){
-  $("timer").textContent=formatTime(remainingSeconds);
-  $("timer").classList.toggle("warning",remainingSeconds<=300);
-  $("timerState").textContent=remainingSeconds<=300?"Time running out":"Running";
+    if (remainingSeconds <= 0) {
+      clearInterval(timerInterval);
+      finishQuiz(true);
+    }
+  }, 1000);
 }
 
-function getCorrectLetter(q){
-  const answer=String(q.answer ?? "").trim().toUpperCase();
-  if(LETTERS.includes(answer))return answer;
-  if(/^[1-4]$/.test(answer))return LETTERS[Number(answer)-1];
-  if(Array.isArray(q.options)){
-    const idx=q.options.findIndex(o=>String(o).trim()===String(q.answer).trim());
-    if(idx>=0)return LETTERS[idx];
-  }
-  return answer;
+function formatTime(seconds) {
+  const s = Math.max(0, seconds | 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0
+    ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+    : `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
-function optionText(q,letter){
-  const index=LETTERS.indexOf(letter);
-  return index>=0 && q.options?.[index]!==undefined?String(q.options[index]):"Unavailable";
+
+function updateTimer() {
+  $("timer").textContent = formatTime(remainingSeconds);
+  $("timer").classList.toggle("warning", remainingSeconds <= 300);
+  $("timerState").textContent = remainingSeconds <= 300 ? "Time running out" : "Running";
 }
-function finishQuiz(auto=false){
-  if(finished || !quizQuestions.length)return;
-  finished=true;clearInterval(timerInterval);
-  const correct=quizQuestions.reduce((n,q,i)=>n+(answers[i]===getCorrectLetter(q)?1:0),0);
-  const skipped=answers.filter(a=>a===null).length;
-  const wrong=quizQuestions.length-correct-skipped;
-  const total=quizQuestions.length;
-  const accuracy=Math.round(correct/total*100);
-  const elapsed=Math.max(0,Math.floor((Date.now()-startedAt)/1000));
-  saveAttempt({total,correct,wrong,skipped,accuracy,exam:readStore(STORAGE.exam)||"",language:readStore(STORAGE.language)||"",date:new Date().toISOString(),timeTaken:elapsed});
-  $("quizScreen").classList.add("hidden");
-  $("resultScreen").classList.remove("hidden");
-  $("resultTitle").textContent=auto?"Time is up! Here is your result.":"Your Result";
-  $("finalScore").textContent=`${correct}/${total}`;
-  $("finalAccuracy").textContent=`Accuracy ${accuracy}%`;
-  $("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("skippedCount").textContent=skipped;
-  $("timeTaken").textContent=formatTime(elapsed);
-  renderResultReview();
-  window.scrollTo({top:0,behavior:"smooth"});
+
+function optionText(q, letter) {
+  const index = LETTERS.indexOf(letter);
+  return index >= 0 && q.options?.[index] !== undefined ? String(q.options[index]) : "";
 }
-function saveAttempt(attempt){
-  try{
-    let history=JSON.parse(readStore(STORAGE.history)||"[]");
-    if(!Array.isArray(history))history=[];
-    history.unshift(attempt);
-    writeStore(STORAGE.history,JSON.stringify(history.slice(0,30)));
-  }catch(e){console.warn("Attempt history could not be saved",e);}
-}
-function renderResultReview(){
-  const box=$("reviewAnswers");box.innerHTML="";
-  quizQuestions.forEach((q,i)=>{
-    const correct=getCorrectLetter(q),user=answers[i];
-    const isCorrect=user===correct;
-    const item=document.createElement("article");item.className="review-item";
-    const heading=document.createElement("div");heading.className="review-q";heading.textContent=`Q${i+1}. ${q.question}`;
-    const your=document.createElement("div");your.className="answer-line "+(user===null?"wrong":isCorrect?"correct":"wrong");
-    your.textContent=`Your answer: ${user?`${user}. ${optionText(q,user)}`:"Not answered"}`;
-    const right=document.createElement("div");right.className="answer-line correct";
-    right.textContent=`Correct answer: ${correct || "Not available"}${correct?`. ${optionText(q,correct)}`:""}`;
-    item.append(heading,your,right);
-    if(q.explanation){const exp=document.createElement("div");exp.className="explanation";exp.textContent=`Explanation: ${q.explanation}`;item.append(exp);}
-    const learningFields = [
-      ["Step-by-step solution", q.solution_steps],
-      ["Shortcut", q.shortcut],
-      ["Memory trick", q.memory_trick],
-      ["Common mistake", q.common_mistake]
-    ];
-    learningFields.forEach(([label,value])=>{
-      if(value){const block=document.createElement("div");block.className="explanation";block.textContent=`${label}: ${value}`;item.append(block);}
+
+async function finishQuiz(auto = false) {
+  if (finished || submitting || !quizQuestions.length) return;
+  submitting = true;
+  clearInterval(timerInterval);
+
+  $("submitBtn").disabled = true;
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = "Checking Answers…";
+
+  try {
+    const submissions = quizQuestions.map((q, idx) => ({
+      id: q.id,
+      selected: answers[idx]
+    }));
+
+    const response = await fetch(SUBMIT_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        language: activeSession?.language || "en",
+        submissions
+      })
     });
+
+    if (!response.ok) {
+      throw new Error(`Server evaluation failed (${response.status}).`);
+    }
+
+    const report = await response.json();
+    finished = true;
+
+    // Mark today's 1 free website session as completed
+    markFreeDailyWebTestUsed();
+
+    const total = Number(report.total || quizQuestions.length);
+    const correct = Number(report.correct || 0);
+    const wrong = Number(report.wrong || 0);
+    const skipped = Number(report.skipped || 0);
+    const accuracy = Number(report.accuracy ?? (total ? Math.round((correct / total) * 100) : 0));
+    const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+
+    latestScoreSummary = {
+      exam: activeSession?.exam || "SSC CHSL",
+      correct,
+      total,
+      accuracy
+    };
+
+    saveAttempt({
+      total,
+      correct,
+      wrong,
+      skipped,
+      accuracy,
+      exam: activeSession?.exam || "",
+      subject: activeSession?.subject || "MIXED",
+      language: activeSession?.language || "en",
+      date: new Date().toISOString(),
+      timeTaken: elapsed
+    });
+
+    saveLocalMistakes(quizQuestions, report.results || []);
+
+    $("quizScreen").classList.add("hidden");
+    $("resultScreen").classList.remove("hidden");
+    $("resultTitle").textContent = auto ? "Time is up! Here is your result." : "Your Result";
+    $("finalScore").textContent = `${correct}/${total}`;
+    $("finalAccuracy").textContent = `Accuracy ${accuracy}%`;
+    $("correctCount").textContent = correct;
+    $("wrongCount").textContent = wrong;
+    $("skippedCount").textContent = skipped;
+    $("timeTaken").textContent = formatTime(elapsed);
+
+    renderResultReview(report.results || []);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) {
+    submitting = false;
+    $("submitBtn").disabled = false;
+    $("nextBtn").disabled = false;
+    $("nextBtn").textContent = currentIndex === quizQuestions.length - 1 ? "Finish & Submit" : "Save & Next →";
+    alert("Could not submit test: " + (err.message || "Please check your internet connection and try again."));
+  }
+}
+
+function saveAttempt(attempt) {
+  try {
+    let history = JSON.parse(readStore(STORAGE.history) || "[]");
+    if (!Array.isArray(history)) history = [];
+    history.unshift(attempt);
+    writeStore(STORAGE.history, JSON.stringify(history.slice(0, 30)));
+  } catch (e) {
+    console.warn("Attempt history could not be saved", e);
+  }
+}
+
+function saveLocalMistakes(questions, results) {
+  try {
+    let saved = JSON.parse(readStore(STORAGE.mistakes) || "[]");
+    if (!Array.isArray(saved)) saved = [];
+    const map = new Map(saved.map(item => [item.id, item]));
+
+    results.forEach((res, idx) => {
+      const q = questions[idx];
+      if (!q || !res) return;
+      if (res.status === "wrong") {
+        map.set(q.id, {
+          id: q.id,
+          subject: res.subject || q.subject || "General",
+          question: q.question,
+          selected: res.selected,
+          correctAnswer: res.correctAnswer,
+          correctOptionText: res.correctOptionText || "",
+          explanation: res.explanation || "",
+          shortcut: res.shortcut || "",
+          updatedAt: new Date().toISOString()
+        });
+      } else if (res.status === "correct" && map.has(q.id)) {
+        map.delete(q.id);
+      }
+    });
+
+    writeStore(STORAGE.mistakes, JSON.stringify([...map.values()].slice(0, 100)));
+  } catch (e) {
+    console.warn("Local mistakes could not be saved", e);
+  }
+}
+
+function renderResultReview(results) {
+  const box = $("reviewAnswers");
+  box.innerHTML = "";
+
+  quizQuestions.forEach((q, i) => {
+    const res = results[i] || {};
+    const user = res.selected ?? answers[i];
+    const correct = res.correctAnswer || "";
+    const isCorrect = Boolean(res.isCorrect);
+
+    const item = document.createElement("article");
+    item.className = "review-item";
+
+    const heading = document.createElement("div");
+    heading.className = "review-q";
+    heading.textContent = `Q${i + 1}. ${q.question}`;
+
+    const your = document.createElement("div");
+    your.className = "answer-line " + (user === null ? "wrong" : isCorrect ? "correct" : "wrong");
+    const userOptText = user ? optionText(q, user) : "";
+    your.textContent = `Your answer: ${user ? `${user}${userOptText ? `. ${userOptText}` : ""}` : "Not answered"}`;
+
+    const right = document.createElement("div");
+    right.className = "answer-line correct";
+    const rightOptText = res.correctOptionText || (correct ? optionText(q, correct) : "");
+    right.textContent = `Correct answer: ${correct || "Not available"}${rightOptText ? `. ${rightOptText}` : ""}`;
+
+    item.append(heading, your, right);
+
+    if (res.explanation) {
+      const exp = document.createElement("div");
+      exp.className = "explanation";
+      exp.textContent = `Explanation: ${res.explanation}`;
+      item.append(exp);
+    }
+
+    const learningFields = [
+      ["Step-by-step solution", res.solution_steps],
+      ["Shortcut", res.shortcut],
+      ["Memory trick", res.memory_trick],
+      ["Common mistake", res.common_mistake]
+    ];
+
+    learningFields.forEach(([label, value]) => {
+      if (value) {
+        const block = document.createElement("div");
+        block.className = "explanation";
+        block.textContent = `${label}: ${value}`;
+        item.append(block);
+      }
+    });
+
     box.append(item);
   });
 }
-$("restartBtn").addEventListener("click",()=>{window.location.reload();});
-document.addEventListener("keydown",e=>{
-  if($("quizScreen").classList.contains("hidden") || $("submitModal").classList.contains("hidden")===false)return;
-  if(["1","2","3","4"].includes(e.key)){const idx=Number(e.key)-1;if(quizQuestions[currentIndex]?.options?.[idx]!==undefined){answers[currentIndex]=LETTERS[idx];renderQuestion();}}
-  if(e.key==="ArrowLeft" && currentIndex>0){currentIndex--;renderQuestion();}
-  if(e.key==="ArrowRight" && currentIndex<quizQuestions.length-1){currentIndex++;renderQuestion();}
+
+$("shareScoreBtn").addEventListener("click", () => {
+  const s = latestScoreSummary || { exam: "SSC CHSL", correct: 0, total: 0, accuracy: 0 };
+  const text = `🎯 I scored ${s.correct}/${s.total} (${s.accuracy}%) in ${s.exam} on SIKSHORA!\n\nPractice free on our website or Telegram Bot @Sikshorabot 👇`;
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(TELEGRAM_BOT_URL)}&text=${encodeURIComponent(text)}`;
+  window.open(shareUrl, "_blank", "noopener");
 });
+
+document.addEventListener("keydown", e => {
+  if ($("quizScreen").classList.contains("hidden") || $("submitModal").classList.contains("hidden") === false) return;
+  if (["1", "2", "3", "4"].includes(e.key)) {
+    const idx = Number(e.key) - 1;
+    if (quizQuestions[currentIndex]?.options?.[idx] !== undefined) {
+      answers[currentIndex] = LETTERS[idx];
+      renderQuestion();
+    }
+  }
+  if (e.key === "ArrowLeft" && currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+  if (e.key === "ArrowRight" && currentIndex < quizQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  }
+});
+
 init();
 </script>
 </body>
