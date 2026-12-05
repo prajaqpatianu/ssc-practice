@@ -59,18 +59,24 @@ header{
   border-bottom:1px solid var(--line);
 }
 .nav{
-  min-height:76px;display:flex;align-items:center;
-  justify-content:space-between;gap:20px;
+  min-height:74px;display:flex;align-items:center;
+  justify-content:space-between;gap:14px;
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;color:var(--navy)}
-.brand img{width:42px;height:42px;object-fit:contain;border-radius:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--navy);flex-shrink:0}
+.brand img{width:38px;height:38px;object-fit:contain;border-radius:9px}
 .nav-links{display:flex;align-items:center;gap:24px;font-size:14px;font-weight:600}
 .nav-links a:hover{color:var(--blue)}
-.nav-links a.nav-cta{color:var(--blue);font-weight:700}
-.nav-actions{display:flex;align-items:center;gap:10px}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--blue);color:#fff;padding:9px 15px;
+  border-radius:10px;font-size:13px;font-weight:700;
+  transition:.2s;white-space:nowrap;
+}
+.nav-pill:hover{background:var(--blue-dark)}
 .theme-btn,.menu-btn{
   border:1px solid var(--line);background:var(--card);
-  color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer;
+  color:var(--ink);border-radius:10px;padding:8px 11px;cursor:pointer;
 }
 .menu-btn{display:none}
 .btn{
@@ -82,7 +88,7 @@ header{
 .btn:hover{background:var(--blue-dark);transform:translateY(-2px)}
 .btn-outline{background:transparent;color:var(--blue);border:1px solid var(--blue)}
 .btn-outline:hover{background:var(--blue);color:white}
-.hero{padding:88px 0 78px;overflow:hidden}
+.hero{padding:84px 0 74px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:45px;align-items:center}
 .eyebrow{
   display:inline-block;background:var(--soft);color:var(--blue);
@@ -109,7 +115,7 @@ h1 span{color:var(--blue)}
 .visual-tag{font-size:13px;letter-spacing:2px;color:#b9caff;margin-top:12px}
 .visual-line{height:4px;width:65px;background:#6f91ff;border-radius:5px;margin:24px 0}
 .visual-copy{font-size:23px;font-weight:700;max-width:300px;line-height:1.35}
-section{padding:75px 0}
+section{padding:72px 0}
 .section-head{text-align:center;max-width:700px;margin:0 auto 38px}
 .section-head h2{font-size:clamp(27px,4vw,38px);line-height:1.2;margin:0 0 12px}
 .section-head p{color:var(--muted);margin:0}
@@ -137,15 +143,6 @@ section{padding:75px 0}
 .exam-label.live{
   color:var(--green-ink);background:var(--green-bg);
 }
-.cta-band{
-  background:linear-gradient(120deg,#101b3c,#315efb);
-  color:white;border-radius:24px;padding:48px;
-  display:flex;align-items:center;justify-content:space-between;gap:25px;
-}
-.cta-band h2{font-size:30px;line-height:1.2;margin:0 0 10px}
-.cta-band p{color:#d4ddff;margin:0}
-.cta-band .btn{background:white;color:#2448d8;white-space:nowrap}
-.cta-band .btn:hover{background:#eef2ff}
 .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .info-card h3{margin:0 0 10px}
 .telegram-card{
@@ -171,29 +168,27 @@ footer a:hover{color:white}
   .hero-visual{min-height:260px}
   .features{grid-template-columns:repeat(2,1fr)}
   .exam-grid{grid-template-columns:repeat(2,1fr)}
-  .cta-band{padding:32px;flex-direction:column;align-items:flex-start}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:600px){
-  .nav{min-height:66px}
-  .brand{font-size:20px}
-  .brand img{width:36px;height:36px}
+  .nav{min-height:64px;gap:8px}
+  .brand{font-size:18px;gap:8px}
+  .brand img{width:32px;height:32px}
   .menu-btn{display:block}
   .nav-links{
-    display:none;position:absolute;top:66px;left:0;right:0;
+    display:none;position:absolute;top:64px;left:0;right:0;
     padding:20px 5%;background:var(--card);
     border-bottom:1px solid var(--line);
     flex-direction:column;align-items:flex-start;gap:17px;
   }
   .nav-links.open{display:flex}
-  .theme-btn{padding:8px 10px}
+  .nav-pill{padding:7px 11px;font-size:12px}
+  .theme-btn,.menu-btn{padding:7px 9px}
   .hero{padding:48px 0}
   .hero p{font-size:15px}
-  section{padding:55px 0}
+  section{padding:52px 0}
   .features,.exam-grid,.info-grid,.footer-grid{grid-template-columns:1fr}
   .feature,.exam-card{padding:21px}
-  .cta-band h2{font-size:25px}
-  .cta-band{padding:27px}
 }
 </style>
 </head>
@@ -202,7 +197,7 @@ footer a:hover{color:white}
 <header>
   <div class="container nav">
     <a class="brand" href="#home">
-      <img src="assets/sikshora-logo.png" width="42" height="42" alt="SIKSHORA logo">
+      <img src="assets/sikshora-icon.png" width="38" height="38" alt="SIKSHORA icon">
       <span>SIKSHORA</span>
     </a>
 
@@ -213,10 +208,10 @@ footer a:hover{color:white}
       <a href="#about">About</a>
       <a href="#faq">FAQ</a>
       <a href="#telegram">Telegram</a>
-      <a class="nav-cta" href="dashboard.html">Practice →</a>
     </nav>
 
     <div class="nav-actions">
+      <a class="nav-pill" href="dashboard.html">Practice →</a>
       <button class="theme-btn" id="themeToggle" aria-label="Toggle dark mode">☾</button>
       <button class="menu-btn" id="menuToggle" aria-label="Open navigation menu">☰</button>
     </div>
@@ -364,18 +359,6 @@ footer a:hover{color:white}
           <span class="exam-label">ROADMAP · UPCOMING</span>
         </div>
       </article>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <div class="cta-band">
-      <div>
-        <h2>Ready to begin your preparation?</h2>
-        <p>Open the practice dashboard, choose your subject, and start solving right away.</p>
-      </div>
-      <a class="btn" href="dashboard.html">Start Practicing →</a>
     </div>
   </div>
 </section>
