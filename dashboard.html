@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/sikshora-icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -46,7 +46,7 @@ body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font-family:Inter,Arial,sans-serif;
+  font-family:Inter,"Noto Sans Devanagari",Arial,sans-serif;
   line-height:1.6;
   transition:background .25s,color .25s;
 }
@@ -420,8 +420,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
 
 <script>
 const $ = id => document.getElementById(id);
-// Yahan apne Cloudflare Worker ka live URL dalein (end mein "/" mat lagana)
-const WORKER_API_BASE = 'https://ssc-practice-bot.YOUR-SUBDOMAIN.workers.dev';
+const WORKER_API_BASE = 'https://ssc-practice-bot.anuragkumarjmi01.workers.dev';
 const STORAGE_KEY = 'sikshoraPracticeSettings';
 const SESSION_KEY = 'sikshoraSession';
 const TG_STORAGE_KEY = 'sikshora_tg_id';
@@ -707,11 +706,6 @@ async function initTelegramSync() {
 
   $('syncCard').hidden = false;
   $('syncBadge').textContent = 'Telegram ID: ' + tgId;
-
-  if (!WORKER_API_BASE || WORKER_API_BASE.includes('YOUR-SUBDOMAIN')) {
-    $('syncNote').textContent = 'Telegram linked! Your scores will sync automatically once connected.';
-    return;
-  }
 
   try {
     const res = await fetch(`${WORKER_API_BASE}/api/stats?tg=${encodeURIComponent(tgId)}`, { cache: 'no-store' });
