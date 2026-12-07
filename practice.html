@@ -93,9 +93,9 @@ a{text-decoration:none}
 .progress{height:7px;background:var(--soft);border-radius:20px;overflow:hidden}
 .progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2458c6,#5b8df0);border-radius:20px;transition:width .2s}
 .question-panel{padding:24px}
-.q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px;flex-wrap:wrap}
 .subject{background:var(--blue2);color:var(--blue);border-radius:30px;padding:7px 11px;font-size:11px;font-weight:750}
-.difficulty{font-size:11px;color:var(--muted)}
+.difficulty{font-size:11px;color:var(--muted);font-weight:600}
 .q-title{font-size:clamp(18px,2.5vw,24px);line-height:1.65;font-weight:700;white-space:pre-wrap;margin:0 0 22px}
 .options{display:grid;gap:11px}
 .option{
@@ -145,6 +145,16 @@ a{text-decoration:none}
 .result-head h1{font-size:22px;margin:0 0 8px;color:var(--navy)}
 .score{font-size:54px;font-weight:850;color:var(--navy);margin:12px 0 4px}
 .accuracy{font-weight:750;color:var(--green)}
+.sync-pill{
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 12px;
+  border-radius:99px;
+  background:var(--greenbg);
+  color:var(--green);
+  font-size:12px;
+  font-weight:700;
+}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
 .stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px 6px}
 .stat strong{display:block;font-size:21px;color:var(--navy)}
@@ -291,6 +301,7 @@ a{text-decoration:none}
       <h1 id="resultTitle">Your Result</h1>
       <div class="score" id="finalScore">0/0</div>
       <div class="accuracy" id="finalAccuracy">Accuracy 0%</div>
+      <div class="sync-pill hidden" id="syncStatusPill">☁️ Synced with @Sikshorabot</div>
       <div class="stats">
         <div class="stat"><strong id="correctCount">0</strong><small>Correct</small></div>
         <div class="stat"><strong id="wrongCount">0</strong><small>Wrong</small></div>
@@ -352,7 +363,88 @@ const STORAGE = {
   setup: "ssc_setup_done",
   history: "ssc_attempt_history",
   mistakes: "sikshora_web_mistakes",
-  dailyPrefix: "sikshora_web_daily_used_"
+  dailyPrefix: "sikshora_web_daily_used_",
+  tgId: "sikshora_tg_id"
+};
+
+const EXAM_LABELS = {
+  CLASS10_CBSE: "Class 10th · CBSE",
+  CLASS12_CBSE: "Class 12th · CBSE",
+  CLASS10_STATE: "Class 10th · State Board",
+  CLASS12_STATE: "Class 12th · State Board",
+  CLASS10_ICSE: "Class 10th · ICSE",
+  CLASS12_ICSE: "Class 12th · ICSE / ISC",
+  CHSL: "SSC CHSL",
+  CGL: "SSC CGL",
+  MTS: "SSC MTS",
+  GD: "SSC GD",
+  CPO: "SSC CPO",
+  STENO: "SSC Stenographer",
+  SELECTION: "SSC Selection Post",
+  JE: "SSC JE",
+  JHT: "SSC JHT",
+  RRB_NTPC: "RRB NTPC",
+  RRB_GROUP_D: "RRB Group D",
+  RRB_ALP: "RRB ALP",
+  RRB_TECH: "RRB Technician",
+  RRB_JE: "RRB JE",
+  RRB_PARAMEDICAL: "RRB Paramedical",
+  RPF_SI: "RPF SI",
+  RPF_CONSTABLE: "RPF Constable",
+  IBPS_PO: "IBPS PO",
+  IBPS_CLERK: "IBPS Clerk",
+  IBPS_RRB_PO: "IBPS RRB PO",
+  IBPS_RRB_CLERK: "IBPS RRB Clerk",
+  SBI_PO: "SBI PO",
+  SBI_CLERK: "SBI Clerk",
+  RBI_GRADE_B: "RBI Grade B",
+  RBI_ASSISTANT: "RBI Assistant",
+  NABARD_A: "NABARD Grade A",
+  SEBI_A: "SEBI Grade A",
+  LIC_AAO: "LIC AAO",
+  LIC_ADO: "LIC ADO",
+  NIACL_AO: "NIACL AO",
+  NIACL_ASSISTANT: "NIACL Assistant",
+  UPSC_CSE: "UPSC CSE",
+  UPSC_CAPF: "UPSC CAPF",
+  UPSC_CDS: "CDS",
+  UPSC_NDA: "NDA",
+  BPSC: "BPSC",
+  UPPSC: "UPPSC",
+  MPPSC: "MPPSC",
+  RPSC: "RPSC / RAS",
+  JPSC: "JPSC",
+  UKPSC: "UKPSC",
+  HPSC: "HPSC / HCS",
+  MPSC: "MPSC",
+  WBPSC: "WBPSC",
+  OPSC: "OPSC",
+  CGPSC: "CGPSC",
+  GPSC: "GPSC",
+  APPSC: "APPSC",
+  TSPSC: "TSPSC",
+  KPSC: "KPSC",
+  TNPSC: "TNPSC",
+  KERALA_PSC: "Kerala PSC",
+  APSC: "APSC Assam",
+  BIHAR_POLICE: "Bihar Police",
+  UP_POLICE: "UP Police",
+  DELHI_POLICE: "Delhi Police",
+  RAJ_POLICE: "Rajasthan Police",
+  MP_POLICE: "MP Police",
+  HARYANA_POLICE: "Haryana Police",
+  MAHA_POLICE: "Maharashtra Police",
+  CTET: "CTET",
+  BTET: "Bihar TET",
+  STET: "Bihar STET",
+  UPTET: "UPTET",
+  KVS: "KVS",
+  NVS: "NVS",
+  DSSSB: "DSSSB",
+  AGNIVEER: "Agniveer",
+  AFCAT: "AFCAT",
+  NAVY: "Indian Navy",
+  COAST_GUARD: "Coast Guard"
 };
 
 const DEFAULT_DURATION_MINUTES = 60;
@@ -379,6 +471,38 @@ const writeStore = (key, value) => { try { localStorage.setItem(key, value); ret
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
+
+function isBoardExam(examCode) {
+  const upper = String(examCode || "").toUpperCase();
+  return upper.startsWith("CLASS10") || upper.startsWith("CLASS12");
+}
+
+function formatSubjectName(subjectCode, examCode) {
+  const sub = String(subjectCode || "MIXED").toUpperCase();
+  if (isBoardExam(examCode)) {
+    if (sub === "MIXED") return "Mixed Subjects";
+    if (sub === "MATHS") return "Mathematics";
+    if (sub === "REASONING") return "Science";
+    if (sub === "ENGLISH") return "English";
+    if (sub === "GKGA") return "Social Science / Bio";
+  }
+  if (sub === "MIXED") return "Mixed";
+  if (sub === "MATHS") return "Mathematics";
+  if (sub === "REASONING") return "Reasoning";
+  if (sub === "ENGLISH") return "English";
+  if (sub === "GKGA") return "GK / GA";
+  return sub;
+}
+
+function getLinkedTelegramId(params) {
+  const urlTg = String((params && params.get("tg")) || "").trim();
+  if (/^\d{5,20}$/.test(urlTg)) {
+    writeStore(STORAGE.tgId, urlTg);
+    return urlTg;
+  }
+  const stored = String(readStore(STORAGE.tgId) || "").trim();
+  return /^\d{5,20}$/.test(stored) ? stored : "";
+}
 
 function getIndiaDateKey() {
   try {
@@ -409,7 +533,10 @@ function markFreeDailyWebTestUsed() {
 }
 
 function goBack() {
-  window.location.href = "dashboard.html";
+  const tgId = getLinkedTelegramId(new URLSearchParams(window.location.search));
+  const target = new URL("dashboard.html", window.location.href);
+  if (tgId) target.searchParams.set("tg", tgId);
+  window.location.href = target.toString();
 }
 
 $("backBtn").addEventListener("click", goBack);
@@ -474,7 +601,7 @@ function normalizeQuestions(payload) {
   return list.filter(q => q && q.id && typeof q.question === "string" && Array.isArray(q.options) && q.options.length >= 2);
 }
 
-async function loadQuestions(exam, subject, language, count) {
+async function loadQuestions(exam, subject, language, count, tgId) {
   const url = new URL(QUESTION_API_URL);
   url.searchParams.set("exam", exam);
   url.searchParams.set("language", language);
@@ -482,6 +609,9 @@ async function loadQuestions(exam, subject, language, count) {
     url.searchParams.set("subject", subject);
   }
   url.searchParams.set("limit", String(Math.min(Math.max(Number(count) || 40, 1), MAX_QUESTIONS)));
+  if (tgId) {
+    url.searchParams.set("tg", tgId);
+  }
 
   const response = await fetch(url.toString(), {
     method: "GET",
@@ -496,11 +626,24 @@ async function loadQuestions(exam, subject, language, count) {
   const payload = await response.json();
   let list = normalizeQuestions(payload);
 
-  list = list.filter(q => {
-    const exams = Array.isArray(q.exam) ? q.exam : (q.exam ? [q.exam] : []);
-    const normalize = value => String(value || "").toUpperCase().replace(/^SSC\s*/, "").replace(/[^A-Z0-9]/g, "");
-    return !exams.length || exams.some(value => normalize(value) === normalize(exam));
-  });
+  // Enforce strict isolation between Class 10, Class 12, and Competitive Govt Exams
+  const upperExam = String(exam || "").toUpperCase();
+  if (upperExam.startsWith("CLASS10")) {
+    list = list.filter(q => {
+      const tags = (Array.isArray(q.exam) ? q.exam : [q.exam]).join(",").toUpperCase();
+      return !tags || tags.includes("CLASS10");
+    });
+  } else if (upperExam.startsWith("CLASS12")) {
+    list = list.filter(q => {
+      const tags = (Array.isArray(q.exam) ? q.exam : [q.exam]).join(",").toUpperCase();
+      return !tags || tags.includes("CLASS12");
+    });
+  } else {
+    list = list.filter(q => {
+      const tags = (Array.isArray(q.exam) ? q.exam : [q.exam]).join(",").toUpperCase();
+      return !tags || (!tags.includes("CLASS10") && !tags.includes("CLASS12"));
+    });
+  }
 
   if (!list.length) {
     throw new Error("No questions are available for the selected exam, subject, and language yet.");
@@ -528,17 +671,19 @@ async function init() {
   const language = ({ english: "en", hindi: "hi", bilingual: "both" })[rawLanguage] || rawLanguage;
   const subject = String(params.get("subject") || session?.subject || readStore("ssc_subject") || "MIXED").trim().toUpperCase();
   requestedQuestionCount = Math.min(Math.max(Number(params.get("count") || session?.count || readStore("ssc_question_count") || 40), 1), MAX_QUESTIONS);
+  const tgId = getLinkedTelegramId(params) || String(session?.tg || "").trim();
 
   if (!exam || !["en", "hi", "both"].includes(language)) {
     goBack();
     return;
   }
 
-  activeSession = { exam, language, subject, count: requestedQuestionCount };
+  activeSession = { exam, language, subject, count: requestedQuestionCount, tg: tgId };
 
-  const languageLabel = language === "en" ? "English" : language === "hi" ? "Hindi" : "Bilingual";
-  const subjectLabel = subject === "MIXED" ? "Mixed" : subject;
-  $("examBadge").textContent = `${exam} · ${subjectLabel} · ${languageLabel}`;
+  const examDisplay = EXAM_LABELS[exam] || exam;
+  const languageLabel = language === "en" ? "English" : language === "hi" ? "हिन्दी" : "Bilingual";
+  const subjectLabel = formatSubjectName(subject, exam);
+  $("examBadge").textContent = `${examDisplay} · ${subjectLabel} · ${languageLabel}`;
 
   // Enforce 1 free website practice session per day; suggest Telegram afterwards
   if (hasUsedFreeDailyWebTest()) {
@@ -553,7 +698,7 @@ async function init() {
   writeStore("ssc_subject", subject);
 
   try {
-    quizQuestions = await loadQuestions(exam, subject, language, requestedQuestionCount);
+    quizQuestions = await loadQuestions(exam, subject, language, requestedQuestionCount, tgId);
     answers = new Array(quizQuestions.length).fill(null);
     marked = new Array(quizQuestions.length).fill(false);
 
@@ -577,8 +722,11 @@ async function init() {
 function renderQuestion() {
   if (finished || !quizQuestions.length) return;
   const q = quizQuestions[currentIndex];
+  const examCode = activeSession?.exam || "";
+  const subLabel = formatSubjectName(q.subject || "General", examCode);
+
   $("questionNumber").textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
-  $("subjectName").textContent = q.subject || "General";
+  $("subjectName").textContent = q.topic ? `${subLabel} · ${q.topic}` : subLabel;
   $("difficulty").textContent = q.difficulty || "Practice";
   $("questionText").textContent = q.question;
 
@@ -740,16 +888,23 @@ async function finishQuiz(auto = false) {
       selected: answers[idx]
     }));
 
+    const payload = {
+      exam: activeSession?.exam || "CHSL",
+      subject: activeSession?.subject || "MIXED",
+      language: activeSession?.language || "en",
+      submissions
+    };
+    if (activeSession?.tg) {
+      payload.tg = activeSession.tg;
+    }
+
     const response = await fetch(SUBMIT_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json"
       },
-      body: JSON.stringify({
-        language: activeSession?.language || "en",
-        submissions
-      })
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
@@ -768,9 +923,10 @@ async function finishQuiz(auto = false) {
     const skipped = Number(report.skipped || 0);
     const accuracy = Number(report.accuracy ?? (total ? Math.round((correct / total) * 100) : 0));
     const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    const examDisplay = EXAM_LABELS[activeSession?.exam] || activeSession?.exam || "SIKSHORA";
 
     latestScoreSummary = {
-      exam: activeSession?.exam || "SSC CHSL",
+      exam: examDisplay,
       correct,
       total,
       accuracy
@@ -800,6 +956,12 @@ async function finishQuiz(auto = false) {
     $("wrongCount").textContent = wrong;
     $("skippedCount").textContent = skipped;
     $("timeTaken").textContent = formatTime(elapsed);
+
+    if (report.synced) {
+      const streakLabel = report.streak ? ` · 🔥 ${report.streak}d Streak` : "";
+      $("syncStatusPill").textContent = `☁️ Auto-synced with @Sikshorabot${streakLabel}`;
+      $("syncStatusPill").classList.remove("hidden");
+    }
 
     renderResultReview(report.results || []);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -912,7 +1074,7 @@ function renderResultReview(results) {
 }
 
 $("shareScoreBtn").addEventListener("click", () => {
-  const s = latestScoreSummary || { exam: "SSC CHSL", correct: 0, total: 0, accuracy: 0 };
+  const s = latestScoreSummary || { exam: "SIKSHORA", correct: 0, total: 0, accuracy: 0 };
   const text = `🎯 I scored ${s.correct}/${s.total} (${s.accuracy}%) in ${s.exam} on SIKSHORA!\n\nPractice free on our website or Telegram Bot @Sikshorabot 👇`;
   const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(TELEGRAM_BOT_URL)}&text=${encodeURIComponent(text)}`;
   window.open(shareUrl, "_blank", "noopener");
@@ -939,5 +1101,6 @@ document.addEventListener("keydown", e => {
 
 init();
 </script>
+<script src="announcement.js"></script>
 </body>
 </html>
