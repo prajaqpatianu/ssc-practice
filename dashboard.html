@@ -23,9 +23,9 @@
   --bg:#f7f9fd;
   --card:#ffffff;
   --soft:#eef2ff;
-  --notice-bg:#fff8e7;
-  --notice-line:#f5dfaa;
-  --notice-ink:#77551a;
+  --notice-bg:#eefaf3;
+  --notice-line:#bce3cb;
+  --notice-ink:#145a32;
   --shadow:0 12px 35px rgba(24,43,91,.06);
 }
 body.dark{
@@ -36,9 +36,9 @@ body.dark{
   --bg:#0c1328;
   --card:#151f3b;
   --soft:#202c4c;
-  --notice-bg:#292214;
-  --notice-line:#5c481c;
-  --notice-ink:#f6d488;
+  --notice-bg:#112920;
+  --notice-line:#215843;
+  --notice-ink:#8be2b5;
   --shadow:0 12px 35px rgba(0,0,0,.22);
 }
 *{box-sizing:border-box}
@@ -92,6 +92,64 @@ h1{
   margin:14px 0 8px;
 }
 .lead{color:var(--muted);margin:0 0 24px;font-size:15px}
+.sync-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px 22px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.sync-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.sync-title{font-size:14px;font-weight:800;color:var(--navy)}
+.sync-badge{
+  font-size:11px;
+  font-weight:700;
+  background:var(--soft);
+  color:var(--blue);
+  padding:4px 10px;
+  border-radius:99px;
+}
+.sync-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.sync-stat{
+  background:var(--soft);
+  border-radius:12px;
+  padding:10px 12px;
+  text-align:center;
+}
+.sync-val{font-size:18px;font-weight:800;color:var(--navy);line-height:1.2}
+.sync-lbl{font-size:11px;font-weight:600;color:var(--muted);margin-top:3px}
+.sync-foot{
+  margin-top:10px;
+  font-size:12px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.sync-unlink{
+  background:none;
+  border:0;
+  color:var(--muted);
+  font:inherit;
+  font-size:12px;
+  text-decoration:underline;
+  cursor:pointer;
+  padding:0;
+}
 .panel{
   background:var(--card);
   border:1px solid var(--line);
@@ -200,6 +258,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
   .brand{font-size:19px}
   .brand img{width:32px;height:32px}
   .grid{grid-template-columns:1fr}
+  .sync-grid{grid-template-columns:repeat(2,1fr)}
   .field.full{grid-column:auto}
   .panel{padding:19px}
   main{padding-top:28px}
@@ -226,7 +285,36 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
 <main><div class="wrap">
   <span class="eyebrow">PRACTICE SETUP</span>
   <h1>Choose your exam. Start strong.</h1>
-  <p class="lead">Select your exam, subject, language and question count. Your preferences stay saved on this device.</p>
+  <p class="lead">Select your board class or competitive exam, subject, language, and question count. Your preferences stay saved on this device.</p>
+
+  <section class="sync-card" id="syncCard" hidden>
+    <div class="sync-head">
+      <span class="sync-title">☁️ Telegram Synced Scorecard</span>
+      <span class="sync-badge" id="syncBadge">Connected</span>
+    </div>
+    <div class="sync-grid">
+      <div class="sync-stat">
+        <div class="sync-val" id="statAcc">—</div>
+        <div class="sync-lbl">Accuracy</div>
+      </div>
+      <div class="sync-stat">
+        <div class="sync-val" id="statAttempted">0</div>
+        <div class="sync-lbl">Questions Solved</div>
+      </div>
+      <div class="sync-stat">
+        <div class="sync-val" id="statSets">0</div>
+        <div class="sync-lbl">Completed Sets</div>
+      </div>
+      <div class="sync-stat">
+        <div class="sync-val" id="statStreak">0d</div>
+        <div class="sync-lbl">Daily Streak</div>
+      </div>
+    </div>
+    <div class="sync-foot">
+      <span id="syncNote">Your website practice scores automatically sync with @Sikshorabot.</span>
+      <button class="sync-unlink" id="unlinkTgBtn" type="button">Unlink Telegram</button>
+    </div>
+  </section>
 
   <section class="panel">
     <div id="savedView" hidden>
@@ -248,26 +336,29 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
     <div id="formView">
       <div class="steps">
         <span class="step">01 · CATEGORY</span>
-        <span class="step">02 · EXAM</span>
+        <span class="step">02 · EXAM / CLASS</span>
         <span class="step">03 · SUBJECT</span>
         <span class="step">04 · LANGUAGE &amp; SET</span>
       </div>
 
       <div class="grid">
         <div class="field">
-          <label for="category">Exam category</label>
+          <label for="category">Exam / Board category</label>
           <select id="category">
-            <option value="SSC">SSC (Active)</option>
-            <option value="Railway">Railway (Upcoming)</option>
-            <option value="Banking">Banking (Upcoming)</option>
-            <option value="State Government">State Government (Upcoming)</option>
-            <option value="Civil Services">Civil Services (Upcoming)</option>
-            <option value="Defence">Defence (Upcoming)</option>
+            <option value="BOARD">10th &amp; 12th Boards (CBSE / State / ICSE)</option>
+            <option value="SSC" selected>SSC Exams</option>
+            <option value="RAILWAY">Railway (RRB / RPF)</option>
+            <option value="BANKING">Banking &amp; Insurance</option>
+            <option value="POLICE">Police Recruitment</option>
+            <option value="STATE">State PSC (BPSC, UPPSC &amp; more)</option>
+            <option value="CIVIL">UPSC / Civil Services</option>
+            <option value="TEACHING">Teaching (CTET / TET / KVS)</option>
+            <option value="DEFENCE">Defence (Agniveer / AFCAT / Navy)</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="exam">Select exam</label>
+          <label for="exam">Select exam / class</label>
           <select id="exam"></select>
         </div>
 
@@ -285,9 +376,9 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
         <div class="field">
           <label for="language">Choose language</label>
           <select id="language">
-            <option value="en" selected>English (Active)</option>
-            <option value="hi">Hindi (Coming Soon)</option>
-            <option value="bilingual">Bilingual — Hindi + English (Coming Soon)</option>
+            <option value="en" selected>English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="both">Bilingual (English + हिन्दी)</option>
           </select>
         </div>
 
@@ -300,14 +391,13 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
             <option value="40" selected>40 Questions (Full Set)</option>
             <option value="50">50 Questions</option>
           </select>
-          <p class="hint">If fewer questions exist for a single subject, all available questions for that subject will load.</p>
+          <p class="hint">If fewer verified questions exist for a specific filter, all available questions will load automatically.</p>
         </div>
       </div>
 
       <div class="notice">
-        <strong>Live Question Bank Status:</strong>
-        <strong>SSC CHSL (English)</strong> is active with 40 verified questions across Maths, Reasoning, English and GK/GA.
-        Hindi &amp; Bilingual translations and other exam categories are being added step by step.
+        <strong>Live Question Bank Active:</strong>
+        Practice in <strong>English, हिन्दी, or Bilingual</strong> across <strong>Class 10th &amp; 12th Boards (CBSE, State Board, ICSE)</strong> and <strong>70+ Government Exams</strong> with step-by-step explanations, shortcuts &amp; weak-subject adaptive sets.
       </div>
 
       <div class="summary" id="summary"></div>
@@ -321,7 +411,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
   </section>
 
   <div class="tg-strip">
-    <span>✈️ Want daily reminders, Quick 10 quizzes &amp; streak tracking on Telegram?</span>
+    <span>✈️ Want daily reminders, Mistake Notebook, Quick 10 quizzes &amp; synced streaks on Telegram?</span>
     <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Open @Sikshorabot →</a>
   </div>
 </div></main>
@@ -330,114 +420,208 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
 
 <script>
 const $ = id => document.getElementById(id);
+// Yahan apne Cloudflare Worker ka live URL dalein (end mein "/" mat lagana)
+const WORKER_API_BASE = 'https://ssc-practice-bot.YOUR-SUBDOMAIN.workers.dev';
 const STORAGE_KEY = 'sikshoraPracticeSettings';
 const SESSION_KEY = 'sikshoraSession';
-const AVAILABLE = { category: 'SSC', exam: 'CHSL', language: 'en', maxQuestions: 40 };
+const TG_STORAGE_KEY = 'sikshora_tg_id';
+
+const categoryLabels = {
+  BOARD: '10th & 12th Boards',
+  SSC: 'SSC',
+  RAILWAY: 'Railway',
+  BANKING: 'Banking',
+  POLICE: 'Police',
+  STATE: 'State PSC',
+  CIVIL: 'UPSC / Civil',
+  TEACHING: 'Teaching',
+  DEFENCE: 'Defence'
+};
 
 const exams = {
-  'SSC': [
-    ['CHSL', 'SSC CHSL (Active)'],
-    ['CGL', 'SSC CGL (Coming Soon)'],
-    ['MTS', 'SSC MTS (Coming Soon)'],
-    ['GD', 'SSC GD (Coming Soon)'],
-    ['CPO', 'SSC CPO (Coming Soon)'],
-    ['STENO', 'SSC Stenographer (Coming Soon)'],
-    ['SELECTION', 'SSC Selection Post (Coming Soon)'],
-    ['JE', 'SSC JE (Coming Soon)'],
-    ['JHT', 'SSC JHT (Coming Soon)']
+  BOARD: [
+    ['CLASS10_CBSE', 'Class 10th · CBSE'],
+    ['CLASS12_CBSE', 'Class 12th · CBSE'],
+    ['CLASS10_STATE', 'Class 10th · State Board'],
+    ['CLASS12_STATE', 'Class 12th · State Board'],
+    ['CLASS10_ICSE', 'Class 10th · ICSE'],
+    ['CLASS12_ICSE', 'Class 12th · ICSE / ISC']
   ],
-  'Railway': [
-    ['RRB_NTPC_GRADUATE', 'RRB NTPC (Graduate)'],
-    ['RRB_NTPC_UG', 'RRB NTPC (Undergraduate)'],
+  SSC: [
+    ['CHSL', 'SSC CHSL'],
+    ['CGL', 'SSC CGL'],
+    ['MTS', 'SSC MTS'],
+    ['GD', 'SSC GD'],
+    ['CPO', 'SSC CPO'],
+    ['STENO', 'SSC Stenographer'],
+    ['SELECTION', 'SSC Selection Post'],
+    ['JE', 'SSC Junior Engineer'],
+    ['JHT', 'SSC JHT']
+  ],
+  RAILWAY: [
+    ['RRB_NTPC', 'RRB NTPC'],
     ['RRB_GROUP_D', 'RRB Group D'],
     ['RRB_ALP', 'RRB ALP'],
-    ['RRB_TECHNICIAN', 'RRB Technician'],
-    ['RRB_JE', 'RRB JE'],
-    ['RPF_CONSTABLE', 'RPF Constable'],
-    ['RPF_SI', 'RPF Sub-Inspector']
+    ['RRB_TECH', 'RRB Technician'],
+    ['RRB_JE', 'RRB Junior Engineer'],
+    ['RRB_PARAMEDICAL', 'RRB Paramedical'],
+    ['RPF_SI', 'RPF SI'],
+    ['RPF_CONSTABLE', 'RPF Constable']
   ],
-  'Banking': [
+  BANKING: [
     ['IBPS_PO', 'IBPS PO'],
     ['IBPS_CLERK', 'IBPS Clerk'],
-    ['IBPS_SO', 'IBPS Specialist Officer'],
+    ['IBPS_RRB_PO', 'IBPS RRB PO'],
+    ['IBPS_RRB_CLERK', 'IBPS RRB Clerk'],
     ['SBI_PO', 'SBI PO'],
     ['SBI_CLERK', 'SBI Clerk'],
     ['RBI_GRADE_B', 'RBI Grade B'],
-    ['RBI_ASSISTANT', 'RBI Assistant']
+    ['RBI_ASSISTANT', 'RBI Assistant'],
+    ['NABARD_A', 'NABARD Grade A'],
+    ['SEBI_A', 'SEBI Grade A'],
+    ['LIC_AAO', 'LIC AAO'],
+    ['LIC_ADO', 'LIC ADO'],
+    ['NIACL_AO', 'NIACL AO'],
+    ['NIACL_ASSISTANT', 'NIACL Assistant']
   ],
-  'State Government': [
-    ['BPSC', 'BPSC'],
-    ['BIHAR_CGL', 'Bihar SSC CGL'],
-    ['BIHAR_INTER', 'Bihar SSC Inter Level'],
+  POLICE: [
     ['BIHAR_POLICE', 'Bihar Police'],
-    ['UPPSC', 'UPPSC'],
-    ['UPSSSC_PET', 'UPSSSC PET'],
     ['UP_POLICE', 'UP Police'],
+    ['DELHI_POLICE', 'Delhi Police'],
+    ['RAJ_POLICE', 'Rajasthan Police'],
+    ['MP_POLICE', 'MP Police'],
+    ['HARYANA_POLICE', 'Haryana Police'],
+    ['MAHA_POLICE', 'Maharashtra Police']
+  ],
+  STATE: [
+    ['BPSC', 'BPSC'],
+    ['UPPSC', 'UPPSC'],
     ['MPPSC', 'MPPSC'],
-    ['RPSC', 'RPSC'],
-    ['JPSC', 'JPSC']
+    ['RPSC', 'RPSC / RAS'],
+    ['JPSC', 'JPSC'],
+    ['UKPSC', 'UKPSC'],
+    ['HPSC', 'HPSC / HCS'],
+    ['MPSC', 'MPSC'],
+    ['WBPSC', 'WBPSC'],
+    ['OPSC', 'OPSC'],
+    ['CGPSC', 'CGPSC'],
+    ['GPSC', 'GPSC'],
+    ['APPSC', 'APPSC'],
+    ['TSPSC', 'TSPSC'],
+    ['KPSC', 'KPSC'],
+    ['TNPSC', 'TNPSC'],
+    ['KERALA_PSC', 'Kerala PSC'],
+    ['APSC', 'APSC Assam']
   ],
-  'Civil Services': [
-    ['UPSC_CSE', 'UPSC Civil Services (IAS/IPS/IFS)'],
-    ['UPPSC_PCS', 'UPPSC PCS'],
-    ['MPPSC_STATE', 'MPPSC State Service'],
-    ['RPSC_RAS', 'RPSC RAS']
+  CIVIL: [
+    ['UPSC_CSE', 'UPSC Civil Services'],
+    ['UPSC_CAPF', 'UPSC CAPF'],
+    ['UPSC_CDS', 'CDS'],
+    ['UPSC_NDA', 'NDA']
   ],
-  'Defence': [
-    ['NDA', 'NDA / NA'],
-    ['CDS', 'CDS'],
-    ['AFCAT', 'AFCAT'],
+  TEACHING: [
+    ['CTET', 'CTET'],
+    ['BTET', 'Bihar TET'],
+    ['STET', 'Bihar STET'],
+    ['UPTET', 'UPTET'],
+    ['KVS', 'KVS'],
+    ['NVS', 'NVS'],
+    ['DSSSB', 'DSSSB']
+  ],
+  DEFENCE: [
     ['AGNIVEER', 'Agniveer'],
+    ['AFCAT', 'AFCAT'],
     ['NAVY', 'Indian Navy'],
     ['COAST_GUARD', 'Coast Guard']
   ]
 };
 
-const subjectLabels = {
-  MIXED: 'Mixed Practice',
+const govtSubjectLabels = {
+  MIXED: 'Mixed Practice (All Subjects)',
   MATHS: 'Mathematics',
   REASONING: 'Reasoning',
   ENGLISH: 'English',
   GKGA: 'GK / General Awareness'
 };
 
+const boardSubjectLabels = {
+  MIXED: 'Mixed Practice (All Subjects)',
+  MATHS: 'Mathematics',
+  REASONING: 'Science (Physics & Chemistry)',
+  ENGLISH: 'English Grammar & Literature',
+  GKGA: 'Social Science / Biology / Economics'
+};
+
 const languageLabels = {
   en: 'English',
-  hi: 'Hindi',
-  bilingual: 'Bilingual (Hindi + English)'
+  hi: 'हिन्दी (Hindi)',
+  both: 'Bilingual (Eng + Hin)'
 };
+
+function normaliseCategory(value) {
+  const raw = String(value || '').trim().toUpperCase();
+  if (exams[raw]) return raw;
+  if (raw.includes('BOARD')) return 'BOARD';
+  if (raw.includes('RAIL')) return 'RAILWAY';
+  if (raw.includes('BANK')) return 'BANKING';
+  if (raw.includes('STATE')) return 'STATE';
+  if (raw.includes('CIVIL') || raw.includes('UPSC')) return 'CIVIL';
+  if (raw.includes('POLICE')) return 'POLICE';
+  if (raw.includes('TEACH')) return 'TEACHING';
+  if (raw.includes('DEFEN')) return 'DEFENCE';
+  return 'SSC';
+}
 
 function normaliseLanguage(value) {
   const language = String(value || '').trim().toLowerCase();
   if (['en', 'english'].includes(language)) return 'en';
   if (['hi', 'hindi'].includes(language)) return 'hi';
-  if (['bilingual', 'both', 'bi'].includes(language)) return 'bilingual';
+  if (['bilingual', 'both', 'bi'].includes(language)) return 'both';
   return 'en';
 }
 
 function normaliseSubject(value) {
   const subject = String(value || '').trim().toUpperCase();
-  return subjectLabels[subject] ? subject : 'MIXED';
+  return govtSubjectLabels[subject] ? subject : 'MIXED';
+}
+
+function getSubjectMap(category) {
+  return category === 'BOARD' ? boardSubjectLabels : govtSubjectLabels;
+}
+
+function updateSubjectOptions(category, selectedSubject) {
+  const map = getSubjectMap(category);
+  const currentVal = selectedSubject || $('subject').value || 'MIXED';
+  $('subject').innerHTML = '';
+  Object.entries(map).forEach(([code, label]) => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = label;
+    $('subject').appendChild(opt);
+  });
+  $('subject').value = map[currentVal] ? currentVal : 'MIXED';
 }
 
 function fillExams(category, selected) {
+  const cat = normaliseCategory(category);
   $('exam').innerHTML = '';
-  const list = exams[category] || [];
+  const list = exams[cat] || [];
   list.forEach(([value, label]) => {
     const option = document.createElement('option');
     option.value = value;
     option.textContent = label;
     $('exam').appendChild(option);
   });
-  const target = selected || (category === 'SSC' ? 'CHSL' : (list[0] && list[0][0]));
+  const target = selected || (cat === 'SSC' ? 'CHSL' : (list[0] && list[0][0]));
   if (target && [...$('exam').options].some(option => option.value === target)) {
     $('exam').value = target;
   }
+  updateSubjectOptions(cat);
 }
 
 function current() {
   return {
-    category: $('category').value,
+    category: normaliseCategory($('category').value),
     exam: $('exam').value,
     subject: normaliseSubject($('subject').value),
     language: normaliseLanguage($('language').value),
@@ -446,12 +630,15 @@ function current() {
 }
 
 function examLabel(settings) {
-  const item = (exams[settings.category] || []).find(entry => entry[0] === settings.exam);
-  return item ? item[1].replace(/\s*\((Active|Coming Soon)\)\s*/i, '') : settings.exam;
+  const cat = normaliseCategory(settings.category);
+  const item = (exams[cat] || []).find(entry => entry[0] === settings.exam);
+  return item ? item[1] : settings.exam;
 }
 
 function formatSummary(settings) {
-  return `${settings.category} · ${examLabel(settings)} · ${subjectLabels[settings.subject]} · ${languageLabels[settings.language]} · ${settings.count} questions`;
+  const cat = normaliseCategory(settings.category);
+  const subMap = getSubjectMap(cat);
+  return `${categoryLabels[cat] || cat} · ${examLabel(settings)} · ${subMap[settings.subject] || settings.subject} · ${languageLabels[settings.language] || settings.language} · ${settings.count} questions`;
 }
 
 function updateSummary() {
@@ -462,9 +649,10 @@ function loadSaved() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!saved || typeof saved !== 'object') return null;
-    const category = exams[saved.category] ? saved.category : 'SSC';
-    const exam = (exams[category] || []).some(item => item[0] === saved.exam)
-      ? saved.exam : (category === 'SSC' ? 'CHSL' : exams[category][0][0]);
+    const category = normaliseCategory(saved.category);
+    const list = exams[category] || [];
+    const exam = list.some(item => item[0] === saved.exam)
+      ? saved.exam : (category === 'SSC' ? 'CHSL' : (list[0] && list[0][0]));
     const subject = normaliseSubject(saved.subject);
     const count = [10, 20, 25, 40, 50].includes(Number(saved.count))
       ? Number(saved.count) : 40;
@@ -476,9 +664,10 @@ function loadSaved() {
 
 function applySettings(settings) {
   if (!settings) return;
-  $('category').value = exams[settings.category] ? settings.category : 'SSC';
-  fillExams($('category').value, settings.exam);
-  $('subject').value = normaliseSubject(settings.subject);
+  const cat = normaliseCategory(settings.category);
+  $('category').value = cat;
+  fillExams(cat, settings.exam);
+  updateSubjectOptions(cat, normaliseSubject(settings.subject));
   $('language').value = normaliseLanguage(settings.language);
   $('count').value = [10, 20, 25, 40, 50].includes(Number(settings.count))
     ? String(settings.count) : '40';
@@ -497,6 +686,74 @@ function showForm() {
   $('status').textContent = '';
 }
 
+function getLinkedTelegramId() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTg = String(params.get('tg') || '').trim();
+  if (/^\d{5,20}$/.test(urlTg)) {
+    try { localStorage.setItem(TG_STORAGE_KEY, urlTg); } catch (_) {}
+    return urlTg;
+  }
+  try {
+    const savedTg = String(localStorage.getItem(TG_STORAGE_KEY) || '').trim();
+    return /^\d{5,20}$/.test(savedTg) ? savedTg : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+async function initTelegramSync() {
+  const tgId = getLinkedTelegramId();
+  if (!tgId) return;
+
+  $('syncCard').hidden = false;
+  $('syncBadge').textContent = 'Telegram ID: ' + tgId;
+
+  if (!WORKER_API_BASE || WORKER_API_BASE.includes('YOUR-SUBDOMAIN')) {
+    $('syncNote').textContent = 'Telegram linked! Your scores will sync automatically once connected.';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${WORKER_API_BASE}/api/stats?tg=${encodeURIComponent(tgId)}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const stats = data && data.stats ? data.stats : null;
+    if (!stats) return;
+
+    let totalQuizzes = 0;
+    let totalAttempted = 0;
+    let totalCorrect = 0;
+    Object.values(stats.exams || {}).forEach(ex => {
+      totalQuizzes += Number(ex.quizzes) || 0;
+      totalAttempted += Number(ex.attempted) || 0;
+      totalCorrect += Number(ex.correct) || 0;
+    });
+
+    const acc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) + '%' : '—';
+    $('statAcc').textContent = acc;
+    $('statAttempted').textContent = String(totalAttempted);
+    $('statSets').textContent = String(totalQuizzes);
+    $('statStreak').textContent = (Number(stats.streak) || 0) + 'd';
+
+    if (stats.lastQuiz && stats.lastQuiz.total > 0) {
+      const lastAcc = Math.round((stats.lastQuiz.score / stats.lastQuiz.total) * 100);
+      $('syncNote').textContent = `Last Quiz (${stats.lastQuiz.exam}): ${stats.lastQuiz.score}/${stats.lastQuiz.total} (${lastAcc}%) · Auto-synced with @Sikshorabot.`;
+    }
+  } catch (_) {
+    // Keep card visible with default values if network is offline
+  }
+}
+
+$('unlinkTgBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(TG_STORAGE_KEY); } catch (_) {}
+  $('syncCard').hidden = true;
+  if (window.location.search.includes('tg=')) {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('tg');
+    window.history.replaceState({}, '', cleanUrl.toString());
+  }
+});
+
 function writeStorage(key, value) {
   localStorage.setItem(key, value);
 }
@@ -505,32 +762,30 @@ function beginPractice(settings) {
   const messageBox = $('savedView').hidden ? $('status') : $('savedStatus');
   messageBox.textContent = '';
 
-  const language = normaliseLanguage(settings && settings.language);
-  const subject = normaliseSubject(settings && settings.subject);
-
-  if (!settings || settings.category !== AVAILABLE.category || settings.exam !== AVAILABLE.exam) {
-    messageBox.textContent =
-      'This exam is on our upcoming roadmap. Please select SSC → SSC CHSL to start practicing right now.';
+  if (!settings || !settings.exam) {
+    messageBox.textContent = 'Please select an exam or class to start practicing.';
     return false;
   }
 
-  if (language !== AVAILABLE.language) {
-    messageBox.textContent =
-      'Hindi and Bilingual translations are being added soon. Please select English to practice SSC CHSL right now.';
-    return false;
-  }
-
-  const questionCount = Math.min(Math.max(Number(settings.count) || 40, 1), AVAILABLE.maxQuestions);
+  const category = normaliseCategory(settings.category);
+  const exam = String(settings.exam).trim();
+  const language = normaliseLanguage(settings.language);
+  const subject = normaliseSubject(settings.subject);
+  const questionCount = Math.min(Math.max(Number(settings.count) || 40, 1), 50);
+  const subMap = getSubjectMap(category);
+  const tgId = getLinkedTelegramId();
 
   const session = {
-    category: AVAILABLE.category,
-    exam: AVAILABLE.exam,
+    category,
+    exam,
+    examLabel: examLabel({ category, exam }),
     subject,
-    subjectLabel: subjectLabels[subject],
+    subjectLabel: subMap[subject] || subject,
     count: questionCount,
     questionCount,
     language,
-    languageLabel: languageLabels[language],
+    languageLabel: languageLabels[language] || language,
+    tg: tgId || '',
     updatedAt: new Date().toISOString()
   };
 
@@ -561,6 +816,7 @@ function beginPractice(settings) {
   target.searchParams.set('subject', session.subject);
   target.searchParams.set('language', session.language);
   target.searchParams.set('count', String(session.count));
+  if (tgId) target.searchParams.set('tg', tgId);
   window.location.href = target.toString();
   return true;
 }
@@ -575,8 +831,7 @@ $('category').addEventListener('change', () => {
 });
 
 $('saveBtn').addEventListener('click', () => {
-  const settings = current();
-  beginPractice(settings);
+  beginPractice(current());
 });
 
 $('changeBtn').addEventListener('click', () => {
@@ -624,6 +879,9 @@ if (saved) {
   fillExams('SSC', 'CHSL');
   updateSummary();
 }
+
+initTelegramSync();
 </script>
+<script src="announcement.js"></script>
 </body>
 </html>
