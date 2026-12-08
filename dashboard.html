@@ -26,6 +26,12 @@
   --notice-bg:#eefaf3;
   --notice-line:#bce3cb;
   --notice-ink:#145a32;
+  --green:#159768;
+  --green-bg:#e6f7ef;
+  --red:#d94a58;
+  --red-bg:#fff0f1;
+  --amber:#c77c0e;
+  --amber-bg:#fff5df;
   --shadow:0 12px 35px rgba(24,43,91,.06);
 }
 body.dark{
@@ -39,6 +45,12 @@ body.dark{
   --notice-bg:#112920;
   --notice-line:#215843;
   --notice-ink:#8be2b5;
+  --green:#38c993;
+  --green-bg:#143628;
+  --red:#f26b78;
+  --red-bg:#381a22;
+  --amber:#f0b24b;
+  --amber-bg:#362914;
   --shadow:0 12px 35px rgba(0,0,0,.22);
 }
 *{box-sizing:border-box}
@@ -234,6 +246,175 @@ button.secondary:hover{border-color:var(--blue);color:var(--blue)}
 .saved{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .saved h2{font-size:17px;margin:0;color:var(--navy)}
 .saved p{font-size:14px;color:var(--muted);margin:5px 0 0}
+
+/* Progress & Mistake Notebook Card */
+.tracker-card{
+  margin-top:22px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:21px;
+  padding:22px 24px;
+  box-shadow:var(--shadow);
+}
+.tracker-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.tracker-head h2{
+  margin:0;
+  font-size:18px;
+  color:var(--navy);
+}
+.tab-bar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tab-btn{
+  border:1px solid var(--line);
+  background:var(--soft);
+  color:var(--muted);
+  padding:8px 14px;
+  border-radius:10px;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+.tab-btn.active{
+  background:var(--blue);
+  border-color:var(--blue);
+  color:#ffffff;
+}
+.tracker-empty{
+  padding:26px 16px;
+  text-align:center;
+  background:var(--soft);
+  border-radius:14px;
+  color:var(--muted);
+  font-size:13.5px;
+}
+.mistake-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+  font-size:12.5px;
+  color:var(--muted);
+  flex-wrap:wrap;
+}
+.mini-btn{
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  padding:6px 11px;
+  border-radius:8px;
+  font:inherit;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.mini-btn:hover{border-color:var(--blue);color:var(--blue)}
+.mini-btn.green{
+  background:var(--green-bg);
+  border-color:transparent;
+  color:var(--green);
+}
+.mini-btn.green:hover{opacity:.88}
+.mistake-list,.history-list{
+  display:grid;
+  gap:12px;
+}
+.mistake-item{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px 16px;
+  background:var(--bg);
+}
+.mistake-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+.pill{
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:99px;
+  font-size:11px;
+  font-weight:700;
+  background:var(--soft);
+  color:var(--blue);
+}
+.pill.good{background:var(--green-bg);color:var(--green)}
+.pill.mid{background:var(--amber-bg);color:var(--amber)}
+.pill.low{background:var(--red-bg);color:var(--red)}
+.mistake-q{
+  font-size:14px;
+  font-weight:700;
+  color:var(--navy);
+  margin:0 0 8px;
+  white-space:pre-wrap;
+}
+.mistake-ans{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  font-size:12.5px;
+  margin-bottom:8px;
+}
+.ans-wrong{color:var(--red);font-weight:600}
+.ans-right{color:var(--green);font-weight:700}
+.mistake-exp{
+  background:var(--card);
+  border-left:3px solid var(--blue);
+  border-radius:7px;
+  padding:9px 11px;
+  font-size:12.5px;
+  color:var(--muted);
+  margin-top:8px;
+  white-space:pre-wrap;
+}
+.history-item{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:13px 16px;
+  background:var(--bg);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.history-main strong{
+  display:block;
+  font-size:14px;
+  color:var(--navy);
+}
+.history-meta{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.history-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.history-score{
+  font-size:16px;
+  font-weight:800;
+  color:var(--navy);
+}
+
 .tg-strip{
   margin-top:20px;
   padding:15px 18px;
@@ -260,7 +441,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
   .grid{grid-template-columns:1fr}
   .sync-grid{grid-template-columns:repeat(2,1fr)}
   .field.full{grid-column:auto}
-  .panel{padding:19px}
+  .panel,.tracker-card{padding:19px}
   main{padding-top:28px}
   .actions{align-items:stretch}
   .actions button{flex:1}
@@ -410,6 +591,39 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
     </div>
   </section>
 
+  <!-- Website Mistake Notebook & Recent History -->
+  <section class="tracker-card" id="trackerCard">
+    <div class="tracker-head">
+      <h2>📚 Revision &amp; Progress</h2>
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" id="tabMistakes" type="button" role="tab" aria-selected="true">📘 Mistake Notebook (0)</button>
+        <button class="tab-btn" id="tabHistory" type="button" role="tab" aria-selected="false">📊 Recent History (0)</button>
+      </div>
+    </div>
+
+    <div id="mistakesPane">
+      <div class="mistake-toolbar" id="mistakeToolbar" hidden>
+        <span id="mistakeCountNote">Wrong answers from your website tests are saved here automatically.</span>
+        <button class="mini-btn" id="clearMistakesBtn" type="button">Clear All</button>
+      </div>
+      <div class="mistake-list" id="mistakeList"></div>
+      <div class="tracker-empty" id="mistakeEmpty">
+        📘 Your Mistake Notebook is empty right now. Any wrong answer during website practice will appear here automatically for quick revision.
+      </div>
+    </div>
+
+    <div id="historyPane" hidden>
+      <div class="mistake-toolbar" id="historyToolbar" hidden>
+        <span>Your recent practice sessions on this device (last 30 tests).</span>
+        <button class="mini-btn" id="clearHistoryBtn" type="button">Clear History</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="tracker-empty" id="historyEmpty">
+        📊 No completed website practice sessions yet. Finish your first test to track your accuracy and speed here!
+      </div>
+    </div>
+  </section>
+
   <div class="tg-strip">
     <span>✈️ Want daily reminders, Mistake Notebook, Quick 10 quizzes &amp; synced streaks on Telegram?</span>
     <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Open @Sikshorabot →</a>
@@ -424,6 +638,8 @@ const WORKER_API_BASE = 'https://ssc-practice-bot.anuragkumarjmi01.workers.dev';
 const STORAGE_KEY = 'sikshoraPracticeSettings';
 const SESSION_KEY = 'sikshoraSession';
 const TG_STORAGE_KEY = 'sikshora_tg_id';
+const MISTAKES_KEY = 'sikshora_web_mistakes';
+const HISTORY_KEY = 'ssc_attempt_history';
 
 const categoryLabels = {
   BOARD: '10th & 12th Boards',
@@ -534,6 +750,9 @@ const exams = {
     ['COAST_GUARD', 'Coast Guard']
   ]
 };
+
+const flatExamLabels = {};
+Object.values(exams).forEach(list => list.forEach(([code, label]) => { flatExamLabels[code] = label; }));
 
 const govtSubjectLabels = {
   MIXED: 'Mixed Practice (All Subjects)',
@@ -748,6 +967,195 @@ $('unlinkTgBtn').addEventListener('click', () => {
   }
 });
 
+// ======================================
+// MISTAKE NOTEBOOK & RECENT TEST HISTORY
+// ======================================
+
+function readJsonStore(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function formatDuration(seconds) {
+  const s = Math.max(0, Number(seconds) || 0);
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function formatShortDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+    }).format(new Date(iso));
+  } catch (_) {
+    return String(iso).slice(0, 10);
+  }
+}
+
+function renderMistakes() {
+  const mistakes = readJsonStore(MISTAKES_KEY);
+  $('tabMistakes').textContent = `📘 Mistake Notebook (${mistakes.length})`;
+  const listEl = $('mistakeList');
+  listEl.innerHTML = '';
+
+  if (!mistakes.length) {
+    $('mistakeToolbar').hidden = true;
+    $('mistakeEmpty').hidden = false;
+    return;
+  }
+
+  $('mistakeToolbar').hidden = false;
+  $('mistakeEmpty').hidden = true;
+
+  mistakes.forEach((item, index) => {
+    const card = document.createElement('article');
+    card.className = 'mistake-item';
+
+    const top = document.createElement('div');
+    top.className = 'mistake-top';
+
+    const subPill = document.createElement('span');
+    subPill.className = 'pill';
+    subPill.textContent = item.subject || 'General';
+
+    const masteredBtn = document.createElement('button');
+    masteredBtn.type = 'button';
+    masteredBtn.className = 'mini-btn green';
+    masteredBtn.textContent = '✓ Mark Mastered';
+    masteredBtn.addEventListener('click', () => {
+      const updated = readJsonStore(MISTAKES_KEY).filter(m => m.id !== item.id);
+      try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(updated)); } catch (_) {}
+      renderMistakes();
+    });
+
+    top.append(subPill, masteredBtn);
+
+    const qText = document.createElement('p');
+    qText.className = 'mistake-q';
+    qText.textContent = `${index + 1}. ${item.question || 'Question unavailable'}`;
+
+    const ansRow = document.createElement('div');
+    ansRow.className = 'mistake-ans';
+
+    const wrongSpan = document.createElement('span');
+    wrongSpan.className = 'ans-wrong';
+    wrongSpan.textContent = `✗ Your answer: ${item.selected || '—'}`;
+
+    const rightSpan = document.createElement('span');
+    rightSpan.className = 'ans-right';
+    const rightDetail = item.correctOptionText ? ` (${item.correctOptionText})` : '';
+    rightSpan.textContent = `✓ Correct: ${item.correctAnswer || '—'}${rightDetail}`;
+
+    ansRow.append(wrongSpan, rightSpan);
+    card.append(top, qText, ansRow);
+
+    if (item.explanation) {
+      const exp = document.createElement('div');
+      exp.className = 'mistake-exp';
+      exp.textContent = `Explanation: ${item.explanation}`;
+      card.appendChild(exp);
+    }
+
+    if (item.shortcut) {
+      const sc = document.createElement('div');
+      sc.className = 'mistake-exp';
+      sc.textContent = `💡 Shortcut: ${item.shortcut}`;
+      card.appendChild(sc);
+    }
+
+    listEl.appendChild(card);
+  });
+}
+
+function renderHistory() {
+  const history = readJsonStore(HISTORY_KEY);
+  $('tabHistory').textContent = `📊 Recent History (${history.length})`;
+  const listEl = $('historyList');
+  listEl.innerHTML = '';
+
+  if (!history.length) {
+    $('historyToolbar').hidden = true;
+    $('historyEmpty').hidden = false;
+    return;
+  }
+
+  $('historyToolbar').hidden = false;
+  $('historyEmpty').hidden = true;
+
+  history.forEach(item => {
+    const row = document.createElement('article');
+    row.className = 'history-item';
+
+    const left = document.createElement('div');
+    left.className = 'history-main';
+
+    const title = document.createElement('strong');
+    const examName = flatExamLabels[item.exam] || item.exam || 'Practice Session';
+    title.textContent = `${examName} · ${item.subject || 'MIXED'}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'history-meta';
+    const langText = languageLabels[item.language] || item.language || 'English';
+    meta.textContent = `${formatShortDate(item.date)} · ${langText} · ⏱ ${formatDuration(item.timeTaken)}`;
+
+    left.append(title, meta);
+
+    const right = document.createElement('div');
+    right.className = 'history-right';
+
+    const score = document.createElement('span');
+    score.className = 'history-score';
+    score.textContent = `${item.correct || 0}/${item.total || 0}`;
+
+    const accVal = Number(item.accuracy) || 0;
+    const accPill = document.createElement('span');
+    accPill.className = 'pill ' + (accVal >= 75 ? 'good' : accVal >= 50 ? 'mid' : 'low');
+    accPill.textContent = `${accVal}%`;
+
+    right.append(score, accPill);
+    row.append(left, right);
+    listEl.appendChild(row);
+  });
+}
+
+$('tabMistakes').addEventListener('click', () => {
+  $('tabMistakes').classList.add('active');
+  $('tabMistakes').setAttribute('aria-selected', 'true');
+  $('tabHistory').classList.remove('active');
+  $('tabHistory').setAttribute('aria-selected', 'false');
+  $('mistakesPane').hidden = false;
+  $('historyPane').hidden = true;
+});
+
+$('tabHistory').addEventListener('click', () => {
+  $('tabHistory').classList.add('active');
+  $('tabHistory').setAttribute('aria-selected', 'true');
+  $('tabMistakes').classList.remove('active');
+  $('tabMistakes').setAttribute('aria-selected', 'false');
+  $('historyPane').hidden = false;
+  $('mistakesPane').hidden = true;
+});
+
+$('clearMistakesBtn').addEventListener('click', () => {
+  if (confirm('Clear all saved mistakes on this device?')) {
+    try { localStorage.removeItem(MISTAKES_KEY); } catch (_) {}
+    renderMistakes();
+  }
+});
+
+$('clearHistoryBtn').addEventListener('click', () => {
+  if (confirm('Clear recent test history on this device?')) {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (_) {}
+    renderHistory();
+  }
+});
+
 function writeStorage(key, value) {
   localStorage.setItem(key, value);
 }
@@ -865,8 +1273,20 @@ if (localStorage.getItem('sikshora-theme') === 'dark') {
   themeToggle.textContent = '☀';
 }
 
+const urlCategory = new URLSearchParams(window.location.search).get('category');
 const saved = loadSaved();
-if (saved) {
+
+if (urlCategory) {
+  const cat = normaliseCategory(urlCategory);
+  $('category').value = cat;
+  fillExams(cat);
+  if (saved) {
+    $('language').value = normaliseLanguage(saved.language);
+    $('count').value = String(saved.count || 40);
+  }
+  updateSummary();
+  showForm();
+} else if (saved) {
   applySettings(saved);
   showSaved(saved);
 } else {
@@ -874,6 +1294,8 @@ if (saved) {
   updateSummary();
 }
 
+renderMistakes();
+renderHistory();
 initTelegramSync();
 </script>
 <script src="announcement.js"></script>
