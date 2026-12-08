@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101b3c">
-<meta name="description" content="SIKSHORA is a modern competitive exam preparation platform. Learn. Practice. Progress.">
+<meta name="description" content="SIKSHORA is a modern exam preparation platform for Class 10th & 12th Boards and 70+ Competitive Exams in English, Hindi & Bilingual. Learn. Practice. Progress.">
 <title>SIKSHORA | Learn. Practice. Progress.</title>
 
 <link rel="icon" type="image/png" href="assets/sikshora-icon.png">
 <link rel="apple-touch-icon" href="assets/sikshora-icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -44,7 +44,7 @@ body.dark {
 html{scroll-behavior:smooth}
 body{
   margin:0;
-  font-family:Inter,Arial,sans-serif;
+  font-family:Inter,"Noto Sans Devanagari",Arial,sans-serif;
   background:var(--bg);
   color:var(--ink);
   line-height:1.6;
@@ -53,6 +53,154 @@ body{
 a{text-decoration:none;color:inherit}
 button{font:inherit}
 .container{width:min(1120px,92%);margin:auto}
+
+/* Top Dynamic Announcement Banner */
+.ann-banner{
+  display:none;
+  position:relative;
+  z-index:120;
+  background:linear-gradient(90deg,#101b3c,#254ed8,#4f46e5);
+  color:#ffffff;
+  padding:10px 44px 10px 16px;
+  font-size:13.5px;
+  border-bottom:1px solid rgba(255,255,255,.14);
+}
+.ann-banner-inner{
+  width:min(1120px,100%);
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  text-align:center;
+}
+.ann-badge{
+  background:#fbbf24;
+  color:#0f172a;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  padding:3px 8px;
+  border-radius:99px;
+  text-transform:uppercase;
+}
+.ann-msg{font-weight:600}
+.ann-cta{
+  background:rgba(255,255,255,.18);
+  color:#ffffff;
+  border:1px solid rgba(255,255,255,.35);
+  padding:4px 11px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+.ann-cta:hover{background:#ffffff;color:#1e3a8a}
+.ann-close{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  border:0;
+  background:rgba(255,255,255,.16);
+  color:#ffffff;
+  font-size:17px;
+  line-height:26px;
+  cursor:pointer;
+}
+.ann-close:hover{background:rgba(255,255,255,.3)}
+
+/* Dynamic Announcement Popup Modal */
+.ann-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:rgba(10,16,35,.72);
+  backdrop-filter:blur(4px);
+  padding:16px;
+  align-items:center;
+  justify-content:center;
+}
+.ann-modal.open{display:flex;animation:annFade .22s ease}
+@keyframes annFade{from{opacity:0}to{opacity:1}}
+.ann-card{
+  position:relative;
+  width:min(540px,100%);
+  max-height:92vh;
+  overflow-y:auto;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 24px 65px rgba(0,0,0,.38);
+}
+.ann-modal-x{
+  position:absolute;
+  top:11px;
+  right:11px;
+  z-index:5;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:0;
+  background:rgba(15,23,42,.72);
+  color:#ffffff;
+  font-size:20px;
+  line-height:34px;
+  cursor:pointer;
+}
+.ann-modal-x:hover{background:rgba(15,23,42,.95)}
+.ann-poster-wrap{
+  display:none;
+  background:#0d1733;
+  border-bottom:1px solid var(--line);
+}
+.ann-poster{
+  width:100%;
+  height:auto;
+  max-height:52vh;
+  object-fit:contain;
+  display:block;
+}
+.ann-body{padding:22px 24px 24px;text-align:center}
+.ann-tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  color:var(--blue);
+  background:var(--soft);
+  padding:5px 11px;
+  border-radius:99px;
+  margin-bottom:10px;
+}
+.ann-body h3{
+  margin:0 0 8px;
+  font-size:20px;
+  line-height:1.3;
+  color:var(--navy);
+}
+.ann-body p{
+  margin:0 0 20px;
+  font-size:14.5px;
+  line-height:1.6;
+  color:var(--muted);
+  white-space:pre-line;
+}
+.ann-actions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.ann-actions .btn{flex:1;min-width:150px;padding:11px 16px;font-size:14px}
+
 header{
   position:sticky;top:0;z-index:100;
   background:var(--card);
@@ -88,7 +236,7 @@ header{
 .btn:hover{background:var(--blue-dark);transform:translateY(-2px)}
 .btn-outline{background:transparent;color:var(--blue);border:1px solid var(--blue)}
 .btn-outline:hover{background:var(--blue);color:white}
-.hero{padding:84px 0 74px;overflow:hidden}
+.hero{padding:80px 0 70px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:45px;align-items:center}
 .eyebrow{
   display:inline-block;background:var(--soft);color:var(--blue);
@@ -133,7 +281,8 @@ section{padding:72px 0}
 .exam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .exam-card{display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
 .exam-card.active-card{border-color:#93adff}
-.exam-card:hover{transform:translateY(-4px);border-color:#b9c8ff}
+.exam-card.featured-card{border:1.5px solid var(--blue)}
+.exam-card:hover{transform:translateY(-4px);border-color:#5b82ff}
 .exam-icon{font-size:27px;margin-bottom:12px}
 .exam-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
 .exam-label{
@@ -171,6 +320,8 @@ footer a:hover{color:white}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:600px){
+  .ann-banner{padding:9px 38px 9px 12px;font-size:12.5px}
+  .ann-body{padding:18px}
   .nav{min-height:64px;gap:8px}
   .brand{font-size:18px;gap:8px}
   .brand img{width:32px;height:32px}
@@ -194,6 +345,35 @@ footer a:hover{color:white}
 </head>
 
 <body>
+<!-- Dynamic Top Announcement Banner -->
+<div class="ann-banner" id="annBanner" role="region" aria-label="Latest announcement">
+  <div class="ann-banner-inner">
+    <span class="ann-badge">📢 UPDATE</span>
+    <span class="ann-msg" id="annBannerText"></span>
+    <button class="ann-cta" id="annBannerOpenBtn" type="button">View Details →</button>
+  </div>
+  <button class="ann-close" id="annBannerClose" type="button" aria-label="Close banner">&times;</button>
+</div>
+
+<!-- Dynamic Announcement Popup Modal -->
+<div class="ann-modal" id="annModal" role="dialog" aria-modal="true" aria-labelledby="annModalTitle">
+  <div class="ann-card">
+    <button class="ann-modal-x" id="annModalClose" type="button" aria-label="Close announcement">&times;</button>
+    <div class="ann-poster-wrap" id="annPosterWrap">
+      <img class="ann-poster" id="annPosterImg" src="" alt="SIKSHORA Announcement Poster">
+    </div>
+    <div class="ann-body">
+      <span class="ann-tag">🎉 SIKSHORA ANNOUNCEMENT</span>
+      <h3 id="annModalTitle"></h3>
+      <p id="annModalText"></p>
+      <div class="ann-actions">
+        <a class="btn" id="annModalPracticeBtn" href="dashboard.html">Start Practicing →</a>
+        <button class="btn btn-outline" id="annModalOkBtn" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="container nav">
     <a class="brand" href="#home">
@@ -204,7 +384,7 @@ footer a:hover{color:white}
     <nav class="nav-links" id="navLinks">
       <a href="#home">Home</a>
       <a href="#features">Features</a>
-      <a href="#exams">Exams</a>
+      <a href="#exams">Exams &amp; Boards</a>
       <a href="#about">About</a>
       <a href="#faq">FAQ</a>
       <a href="#telegram">Telegram</a>
@@ -222,15 +402,15 @@ footer a:hover{color:white}
 <section class="hero" id="home">
   <div class="container hero-grid">
     <div>
-      <span class="eyebrow">YOUR PREPARATION STARTS HERE</span>
+      <span class="eyebrow">BOARDS &amp; 70+ COMPETITIVE EXAMS · LIVE</span>
       <h1>Learn Better.<br><span>Prepare Smarter.</span></h1>
       <p>
-        Build your preparation with focused practice, step-by-step explanations
-        and a clear path towards your competitive examination goals.
+        Practice verified MCQs in English, हिन्दी, and Bilingual across Class 10th &amp; 12th Boards
+        (CBSE, State Boards, ICSE) and 70+ Government Exams with step-by-step explanations and Telegram sync.
       </p>
       <div class="hero-actions">
         <a class="btn" href="dashboard.html">Start Practicing →</a>
-        <a class="btn btn-outline" href="#exams">Explore Exams</a>
+        <a class="btn btn-outline" href="#exams">Explore Exams &amp; Boards</a>
       </div>
     </div>
 
@@ -247,39 +427,39 @@ footer a:hover{color:white}
   <div class="container">
     <div class="section-head">
       <h2>A focused way to prepare</h2>
-      <p>Simple tools and a clean learning experience to support your exam preparation.</p>
+      <p>Simple tools and a clean learning experience built for board and competitive exam students.</p>
     </div>
 
     <div class="features">
       <article class="feature">
         <div class="feature-icon">🎯</div>
-        <h3>Focused Practice</h3>
-        <p>Work through verified question sets and build familiarity with exam-style questions.</p>
+        <h3>Progressive Practice</h3>
+        <p>Start with foundational questions and unlock Moderate and Hard sets automatically as your accuracy improves.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">📊</div>
-        <h3>Performance Review</h3>
-        <p>Review your attempts, accuracy, shortcuts and detailed explanations after every session.</p>
+        <h3>Detailed Explanations</h3>
+        <p>Review step-by-step solutions, shortcuts, memory tricks, and common mistakes after every submitted test.</p>
       </article>
       <article class="feature">
-        <div class="feature-icon">📚</div>
-        <h3>Subject-wise Learning</h3>
-        <p>Practice Mixed sets or focus individually on Maths, Reasoning, English and GK/GA.</p>
+        <div class="feature-icon">🏫</div>
+        <h3>Boards + 70+ Exams</h3>
+        <p>Switch cleanly between Class 10th/12th Boards (CBSE, State Boards, ICSE) and major Govt recruitment exams.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">🔁</div>
-        <h3>Smart Revision</h3>
-        <p>Revisit your wrong answers using the Mistake Notebook to strengthen weak areas.</p>
+        <h3>Mistake Notebook</h3>
+        <p>Wrong answers are automatically saved so you can revise and master your weak chapters anytime.</p>
       </article>
       <article class="feature">
         <div class="feature-icon">🌐</div>
-        <h3>Language Support</h3>
-        <p>English is live now, with Hindi and Bilingual question sets actively being added.</p>
+        <h3>English, हिन्दी &amp; Bilingual</h3>
+        <p>Practice comfortably in English, pure हिन्दी, or side-by-side Bilingual mode across subjects.</p>
       </article>
       <article class="feature">
-        <div class="feature-icon">📱</div>
-        <h3>Mobile Friendly</h3>
-        <p>Fast, lightweight interface built for smooth practice on mobile phones and desktops.</p>
+        <div class="feature-icon">☁️</div>
+        <h3>Telegram Score Sync</h3>
+        <p>Connect with @Sikshorabot to sync your website accuracy, daily streaks, and Quick 10 quizzes seamlessly.</p>
       </article>
     </div>
   </div>
@@ -288,77 +468,118 @@ footer a:hover{color:white}
 <section id="exams">
   <div class="container">
     <div class="section-head">
-      <h2>Explore examination categories</h2>
-      <p>SIKSHORA starts with SSC CHSL and is expanding across major competitive exams.</p>
+      <h2>Explore boards &amp; exam categories</h2>
+      <p>All 9 categories are live — choose your board class or target exam and start practicing immediately.</p>
     </div>
 
     <div class="exam-grid">
-      <a class="exam-card active-card" href="dashboard.html">
+      <a class="exam-card active-card featured-card" href="dashboard.html">
         <div>
-          <div class="exam-icon">🏛️</div>
-          <h3>SSC Examinations</h3>
-          <p>Start practicing SSC CHSL right now. CGL, MTS, GD, CPO and Stenographer sets will follow step by step.</p>
+          <div class="exam-icon">🎓</div>
+          <h3>Class 10th &amp; 12th Boards</h3>
+          <p>VVI MCQs for CBSE, State Boards (Bihar, UP &amp; more) and ICSE / ISC across Maths, Science, SST, Bio &amp; English.</p>
         </div>
         <div class="exam-badges">
-          <span class="exam-label live">ACTIVE · SSC CHSL</span>
+          <span class="exam-label live">NEW · LIVE NOW</span>
           <span class="exam-label">PRACTICE NOW →</span>
         </div>
       </a>
 
-      <article class="exam-card">
+      <a class="exam-card active-card" href="dashboard.html">
+        <div>
+          <div class="exam-icon">🏛️</div>
+          <h3>SSC Examinations</h3>
+          <p>Practice SSC CHSL, CGL, MTS, GD, CPO, Stenographer, Selection Post, JE and JHT in English, हिन्दी &amp; Bilingual.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label live">LIVE · 9 SSC EXAMS</span>
+          <span class="exam-label">PRACTICE NOW →</span>
+        </div>
+      </a>
+
+      <a class="exam-card active-card" href="dashboard.html">
         <div>
           <div class="exam-icon">🚆</div>
           <h3>Railway Examinations</h3>
-          <p>Railway recruitment paths such as RRB NTPC, Group D, ALP and Technician.</p>
+          <p>Targeted practice sets for RRB NTPC, Group D, ALP, Technician, JE, Paramedical, RPF SI &amp; Constable.</p>
         </div>
         <div class="exam-badges">
-          <span class="exam-label">ROADMAP · UPCOMING</span>
+          <span class="exam-label live">LIVE · 8 RRB / RPF</span>
+          <span class="exam-label">PRACTICE NOW →</span>
         </div>
-      </article>
+      </a>
 
-      <article class="exam-card">
+      <a class="exam-card active-card" href="dashboard.html">
         <div>
           <div class="exam-icon">🏦</div>
-          <h3>Banking Examinations</h3>
-          <p>Banking exam paths such as IBPS PO, IBPS Clerk, SBI PO and SBI Clerk.</p>
+          <h3>Banking &amp; Insurance</h3>
+          <p>Quantitative Aptitude, Reasoning &amp; English sets for IBPS PO/Clerk, RRB, SBI PO/Clerk, RBI, NABARD &amp; LIC.</p>
         </div>
         <div class="exam-badges">
-          <span class="exam-label">ROADMAP · UPCOMING</span>
+          <span class="exam-label live">LIVE · 14 EXAMS</span>
+          <span class="exam-label">PRACTICE NOW →</span>
         </div>
-      </article>
+      </a>
 
-      <article class="exam-card">
+      <a class="exam-card active-card" href="dashboard.html">
+        <div>
+          <div class="exam-icon">👮</div>
+          <h3>Police Recruitment</h3>
+          <p>Dedicated practice for Bihar Police, UP Police, Delhi Police, Rajasthan, MP, Haryana &amp; Maharashtra Police.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label live">LIVE · 7 STATE POLICE</span>
+          <span class="exam-label">PRACTICE NOW →</span>
+        </div>
+      </a>
+
+      <a class="exam-card active-card" href="dashboard.html">
         <div>
           <div class="exam-icon">📜</div>
-          <h3>State Government Exams</h3>
-          <p>Bihar and other state-level recruitment examinations including BSSC and state PSCs.</p>
+          <h3>State PSC Examinations</h3>
+          <p>BPSC, UPPSC, MPPSC, RPSC / RAS, JPSC, UKPSC, HPSC, WBPSC and 18 State Public Service Commission paths.</p>
         </div>
         <div class="exam-badges">
-          <span class="exam-label">ROADMAP · UPCOMING</span>
+          <span class="exam-label live">LIVE · 18 STATE PSCs</span>
+          <span class="exam-label">PRACTICE NOW →</span>
         </div>
-      </article>
+      </a>
 
-      <article class="exam-card">
+      <a class="exam-card active-card" href="dashboard.html">
         <div>
-          <div class="exam-icon">🇮🇳</div>
-          <h3>Civil Services</h3>
-          <p>UPSC and state civil services preparation categories with structured resources planned.</p>
+          <div class="exam-icon">⚖️</div>
+          <h3>Civil Services (UPSC)</h3>
+          <p>Structured General Studies, CSAT, English &amp; Maths sets for UPSC CSE, CAPF, CDS and NDA aspirants.</p>
         </div>
         <div class="exam-badges">
-          <span class="exam-label">ROADMAP · UPCOMING</span>
+          <span class="exam-label live">LIVE · UPSC / CDS / NDA</span>
+          <span class="exam-label">PRACTICE NOW →</span>
         </div>
-      </article>
+      </a>
 
-      <article class="exam-card">
+      <a class="exam-card active-card" href="dashboard.html">
+        <div>
+          <div class="exam-icon">👩‍🏫</div>
+          <h3>Teaching Examinations</h3>
+          <p>Pedagogy, Language &amp; Subject practice for CTET, Bihar TET (BTET), Bihar STET, UPTET, KVS, NVS &amp; DSSSB.</p>
+        </div>
+        <div class="exam-badges">
+          <span class="exam-label live">LIVE · 7 EXAMS</span>
+          <span class="exam-label">PRACTICE NOW →</span>
+        </div>
+      </a>
+
+      <a class="exam-card active-card" href="dashboard.html">
         <div>
           <div class="exam-icon">🛡️</div>
           <h3>Defence Examinations</h3>
-          <p>Defence recruitment and entrance exam categories such as NDA, CDS and Agniveer.</p>
+          <p>Focused practice sets for Agniveer, AFCAT, Indian Navy and Indian Coast Guard recruitment tests.</p>
         </div>
         <div class="exam-badges">
-          <span class="exam-label">ROADMAP · UPCOMING</span>
+          <span class="exam-label live">LIVE · 4 EXAMS</span>
+          <span class="exam-label">PRACTICE NOW →</span>
         </div>
-      </article>
+      </a>
     </div>
   </div>
 </section>
@@ -374,17 +595,16 @@ footer a:hover{color:white}
       <article class="info-card">
         <h3>Our Purpose</h3>
         <p>
-          SIKSHORA is a competitive examination preparation platform built
-          to make learning and practice more organised and accessible.
-          The goal is to bring useful question practice and learning tools
-          together in one simple experience.
+          SIKSHORA is an exam preparation platform built to make daily learning and revision
+          simple, structured, and accessible — whether you are preparing for Class 10th/12th Boards
+          or competitive government examinations.
         </p>
       </article>
       <article class="info-card">
-        <h3>Our Direction</h3>
+        <h3>Connected Web + Telegram</h3>
         <p>
-          We are starting with a verified SSC CHSL question bank and building towards
-          Hindi &amp; bilingual support, wider exam coverage, and deeper progress tracking over time.
+          Practice full timed sets on the website in English, हिन्दी, or Bilingual mode, and stay
+          consistent every day with Quick 10 quizzes, streak reminders, and your Mistake Notebook on Telegram.
         </p>
       </article>
     </div>
@@ -417,32 +637,32 @@ footer a:hover{color:white}
     <div class="faq-list">
       <details class="faq-item">
         <summary>What is SIKSHORA?</summary>
-        <p>SIKSHORA is a competitive examination preparation platform focused on verified question practice, clear explanations, and smart revision.</p>
+        <p>SIKSHORA is an exam preparation platform for Class 10th &amp; 12th Boards and 70+ competitive exams, offering verified MCQs, step-by-step explanations, shortcuts, and smart mistake revision.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Which exams are supported right now?</summary>
-        <p>SSC CHSL is currently active. Other SSC, Railway, Banking, Defence and State-level exam categories are on our roadmap and will unlock as verified question banks are added.</p>
+        <summary>Which boards and exams are supported right now?</summary>
+        <p>Class 10th &amp; 12th Boards (CBSE, State Boards, ICSE / ISC) along with SSC, Railway, Banking, Police, State PSC, UPSC, Teaching, and Defence categories are all live in the Practice Dashboard.</p>
       </details>
 
       <details class="faq-item">
         <summary>How do I start practising?</summary>
-        <p>Tap Start Practicing to open the dashboard, pick your subject and question count, and begin your session immediately.</p>
+        <p>Tap Start Practicing to open the dashboard, pick your board class or exam, subject, language, and question count, and begin your session immediately.</p>
       </details>
 
       <details class="faq-item">
         <summary>Are Hindi and English both available?</summary>
-        <p>English is available right now. Hindi and Bilingual question sets are actively being prepared and will appear as soon as translations are verified.</p>
+        <p>Yes. You can practice in English, हिन्दी (Hindi), or Bilingual (English + हिन्दी) mode on both the website and @Sikshorabot.</p>
       </details>
 
       <details class="faq-item">
         <summary>Can I use SIKSHORA on my phone?</summary>
-        <p>Yes. Both the website and the @Sikshorabot Telegram bot are designed primarily for smooth smartphone usage.</p>
+        <p>Yes. Both the website and the @Sikshorabot Telegram bot are built for fast, smooth smartphone usage.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Will my progress sync across devices?</summary>
-        <p>Student accounts with cross-device progress syncing are planned once the core question bank and practice tools are complete.</p>
+        <summary>How do my website scores sync with Telegram?</summary>
+        <p>Open the website from any menu or scorecard button inside @Sikshorabot — your Telegram ID links automatically so your website accuracy, solved count, and daily streak stay synced.</p>
       </details>
     </div>
   </div>
@@ -455,7 +675,7 @@ footer a:hover{color:white}
       <div>
         <h3>SIKSHORA</h3>
         <p>Learn. Practice. Progress.</p>
-        <p>A focused platform for competitive examination preparation.</p>
+        <p>A focused platform for board and competitive examination preparation.</p>
       </div>
 
       <div>
@@ -463,7 +683,7 @@ footer a:hover{color:white}
         <div class="footer-links">
           <a href="dashboard.html">Practice Dashboard</a>
           <a href="#features">Features</a>
-          <a href="#exams">Examination Categories</a>
+          <a href="#exams">Boards &amp; Exam Categories</a>
           <a href="#about">About Us</a>
           <a href="#faq">FAQ</a>
         </div>
@@ -485,6 +705,7 @@ footer a:hover{color:white}
 </footer>
 
 <script>
+const WORKER_API_BASE = "https://ssc-practice-bot.anuragkumarjmi01.workers.dev";
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 const themeToggle = document.getElementById("themeToggle");
@@ -517,6 +738,114 @@ if (localStorage.getItem("sikshora-theme") === "dark") {
 }
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
+// Preserve Telegram ?tg= ID across dashboard links
+(function syncTelegramLinks() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTg = String(params.get("tg") || "").trim();
+  let tgId = "";
+  if (/^\d{5,20}$/.test(urlTg)) {
+    try { localStorage.setItem("sikshora_tg_id", urlTg); } catch (_) {}
+    tgId = urlTg;
+  } else {
+    try {
+      const saved = String(localStorage.getItem("sikshora_tg_id") || "").trim();
+      if (/^\d{5,20}$/.test(saved)) tgId = saved;
+    } catch (_) {}
+  }
+  if (tgId) {
+    document.querySelectorAll('a[href^="dashboard.html"]').forEach(link => {
+      const u = new URL(link.getAttribute("href"), window.location.href);
+      u.searchParams.set("tg", tgId);
+      link.setAttribute("href", u.pathname.split("/").pop() + u.search);
+    });
+  }
+})();
+
+// Dynamic Top Banner + Popup Modal from Cloudflare Worker
+(function initAnnouncement() {
+  const banner = document.getElementById("annBanner");
+  const bannerText = document.getElementById("annBannerText");
+  const bannerOpenBtn = document.getElementById("annBannerOpenBtn");
+  const bannerCloseBtn = document.getElementById("annBannerClose");
+
+  const modal = document.getElementById("annModal");
+  const modalCloseBtn = document.getElementById("annModalClose");
+  const modalOkBtn = document.getElementById("annModalOkBtn");
+  const posterWrap = document.getElementById("annPosterWrap");
+  const posterImg = document.getElementById("annPosterImg");
+  const modalTitle = document.getElementById("annModalTitle");
+  const modalText = document.getElementById("annModalText");
+
+  let activeData = null;
+  let currentStamp = "";
+
+  function openModal() {
+    if (!activeData) return;
+    modalTitle.textContent = activeData.title || "SIKSHORA Announcement";
+    modalText.textContent = activeData.text || "";
+    modalText.style.display = activeData.text ? "block" : "none";
+
+    if (activeData.imageUrl && /^https?:\/\//i.test(activeData.imageUrl)) {
+      posterImg.src = activeData.imageUrl;
+      posterWrap.style.display = "block";
+    } else {
+      posterWrap.style.display = "none";
+    }
+    modal.classList.add("open");
+  }
+
+  function closeModal() {
+    modal.classList.remove("open");
+    if (currentStamp) {
+      try { localStorage.setItem("sikshora_popup_seen", currentStamp); } catch (_) {}
+    }
+  }
+
+  bannerOpenBtn.addEventListener("click", openModal);
+  bannerCloseBtn.addEventListener("click", () => {
+    banner.style.display = "none";
+    if (currentStamp) {
+      try { sessionStorage.setItem("sikshora_banner_closed", currentStamp); } catch (_) {}
+    }
+  });
+  modalCloseBtn.addEventListener("click", closeModal);
+  modalOkBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  fetch(WORKER_API_BASE + "/api/announcement", { cache: "no-store" })
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => {
+      if (!data || !data.active) return;
+      if (data.expiresAt && Date.now() >= Number(data.expiresAt)) return;
+
+      activeData = data;
+      currentStamp = String(data.updatedAt || "1");
+      const mode = String(data.mode || "both").toLowerCase();
+
+      if (mode === "banner" || mode === "both") {
+        let closed = "";
+        try { closed = sessionStorage.getItem("sikshora_banner_closed") || ""; } catch (_) {}
+        if (closed !== currentStamp) {
+          bannerText.textContent = data.title || data.text || "New update on SIKSHORA!";
+          banner.style.display = "block";
+        }
+      }
+
+      if (mode === "popup" || mode === "both") {
+        let seen = "";
+        try { seen = localStorage.getItem("sikshora_popup_seen") || ""; } catch (_) {}
+        if (seen !== currentStamp) {
+          setTimeout(openModal, 700);
+        }
+      }
+    })
+    .catch(() => {
+      // Silently ignore if offline
+    });
+})();
 </script>
 </body>
 </html>
