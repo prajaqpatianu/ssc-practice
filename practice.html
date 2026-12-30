@@ -461,6 +461,42 @@ const EXAM_LABELS = {
   COAST_GUARD: "Coast Guard"
 };
 
+const BANKING_CODES = new Set([
+  "IBPS_PO","IBPS_CLERK","IBPS_RRB_PO","IBPS_RRB_CLERK","SBI_PO","SBI_CLERK",
+  "RBI_GRADE_B","RBI_ASSISTANT","NABARD_A","SEBI_A","LIC_AAO","LIC_ADO","NIACL_AO","NIACL_ASSISTANT"
+]);
+
+const CIVIL_STATE_CODES = new Set([
+  "UPSC_CSE","UPSC_CAPF","UPSC_CDS","UPSC_NDA",
+  "BPSC","UPPSC","MPPSC","RPSC","JPSC","UKPSC","HPSC","MPSC","WBPSC",
+  "OPSC","CGPSC","GPSC","APPSC","TSPSC","KPSC","TNPSC","KERALA_PSC","APSC"
+]);
+
+const SUBJECT_LABELS = {
+  MIXED: "Mixed",
+  MATHS: "Mathematics",
+  REASONING: "Reasoning",
+  ENGLISH: "English",
+  HINDI: "Hindi",
+  GKGA: "GK / GA",
+  SCIENCE: "General Science",
+  PHYSICS: "Physics",
+  CHEMISTRY: "Chemistry",
+  BIOLOGY: "Biology",
+  SST: "Social Science",
+  HISTORY: "History",
+  GEOGRAPHY: "Geography",
+  POLITY: "Polity / Civics",
+  ECONOMICS: "Economics",
+  COMPUTER: "Computer",
+  BANKING_AWARENESS: "Banking / GA",
+  CURRENT_AFFAIRS: "Current Affairs",
+  STATE_GK: "State GK",
+  CSAT: "CSAT",
+  CDP: "CDP (Pedagogy)",
+  EVS: "EVS"
+};
+
 const DEFAULT_DURATION_MINUTES = 60;
 const MAX_QUESTIONS = 50;
 const LETTERS = ["A", "B", "C", "D"];
@@ -486,26 +522,14 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
-function isBoardExam(examCode) {
-  const upper = String(examCode || "").toUpperCase();
-  return upper.startsWith("CLASS10") || upper.startsWith("CLASS12");
-}
-
 function formatSubjectName(subjectCode, examCode) {
-  const sub = String(subjectCode || "MIXED").toUpperCase();
-  if (isBoardExam(examCode)) {
-    if (sub === "MIXED") return "Mixed Subjects";
-    if (sub === "MATHS") return "Mathematics";
-    if (sub === "REASONING") return "Science";
-    if (sub === "ENGLISH") return "English";
-    if (sub === "GKGA") return "Social Science / Bio";
-  }
-  if (sub === "MIXED") return "Mixed";
-  if (sub === "MATHS") return "Mathematics";
-  if (sub === "REASONING") return "Reasoning";
-  if (sub === "ENGLISH") return "English";
-  if (sub === "GKGA") return "GK / GA";
-  return sub;
+  const sub = String(subjectCode || "MIXED").trim().toUpperCase();
+  const upperExam = String(examCode || "").trim().toUpperCase();
+  if (sub === "SCIENCE" && upperExam.startsWith("CLASS10")) return "Science";
+  if (sub === "POLITY" && upperExam.startsWith("CLASS12")) return "Political Science";
+  if (sub === "MATHS" && BANKING_CODES.has(upperExam)) return "Quant / Maths";
+  if (sub === "GKGA" && CIVIL_STATE_CODES.has(upperExam)) return "General Studies (GS)";
+  return SUBJECT_LABELS[sub] || sub;
 }
 
 function formatPyqLabel(label, year) {
@@ -683,8 +707,17 @@ async function loadQuestions(exam, subject, language, count, tgId) {
     });
   }
 
+  // Enforce syllabus subject list returned by Worker for extra safety
+  if (Array.isArray(payload.allowedSubjects) && payload.allowedSubjects.length > 0) {
+    const allowedSet = new Set(payload.allowedSubjects.map(s => String(s).toUpperCase()));
+    list = list.filter(q => allowedSet.has(String(q.subject || "").trim().toUpperCase()));
+  }
+
   if (!list.length) {
-    throw new Error("No questions are available for the selected exam, subject, and language yet.");
+    throw new Error(
+      payload.message ||
+      `${formatSubjectName(subject, exam)} questions for ${EXAM_LABELS[exam] || exam} are being added soon. Please try Mixed Practice or another syllabus subject!`
+    );
   }
 
   return shuffle(list).slice(0, Math.min(Math.max(Number(count) || 40, 1), MAX_QUESTIONS));
