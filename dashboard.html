@@ -466,7 +466,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
 <main><div class="wrap">
   <span class="eyebrow">PRACTICE SETUP</span>
   <h1>Choose your exam. Start strong.</h1>
-  <p class="lead">Select your board class or competitive exam, subject, language, and question count. Your preferences stay saved on this device.</p>
+  <p class="lead">Select your board class or competitive exam — only the real syllabus subjects for that exam will appear below.</p>
 
   <section class="sync-card" id="syncCard" hidden>
     <div class="sync-head">
@@ -518,7 +518,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
       <div class="steps">
         <span class="step">01 · CATEGORY</span>
         <span class="step">02 · EXAM / CLASS</span>
-        <span class="step">03 · SUBJECT</span>
+        <span class="step">03 · SYLLABUS SUBJECT</span>
         <span class="step">04 · LANGUAGE &amp; SET</span>
       </div>
 
@@ -544,14 +544,9 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
         </div>
 
         <div class="field">
-          <label for="subject">Select subject</label>
-          <select id="subject">
-            <option value="MIXED">Mixed Practice (All Subjects)</option>
-            <option value="MATHS">Mathematics</option>
-            <option value="REASONING">Reasoning</option>
-            <option value="ENGLISH">English</option>
-            <option value="GKGA">GK / General Awareness</option>
-          </select>
+          <label for="subject">Select subject (syllabus only)</label>
+          <select id="subject"></select>
+          <p class="hint" id="syllabusHint">Showing official syllabus subjects for the selected exam.</p>
         </div>
 
         <div class="field">
@@ -572,13 +567,13 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
             <option value="40" selected>40 Questions (Full Set)</option>
             <option value="50">50 Questions</option>
           </select>
-          <p class="hint">If fewer verified questions exist for a specific filter, all available questions will load automatically.</p>
+          <p class="hint">In Mixed Practice, questions are pulled only from your chosen exam's syllabus subjects.</p>
         </div>
       </div>
 
       <div class="notice">
-        <strong>Live Question Bank Active:</strong>
-        Practice in <strong>English, हिन्दी, or Bilingual</strong> across <strong>Class 10th &amp; 12th Boards (CBSE, State Board, ICSE)</strong> and <strong>70+ Government Exams</strong> with step-by-step explanations, shortcuts &amp; weak-subject adaptive sets.
+        <strong>Syllabus-Matched Practice Active:</strong>
+        Practice in <strong>English, हिन्दी, or Bilingual</strong> across <strong>Class 10th &amp; 12th Boards</strong> and <strong>70+ Government Exams</strong>. Off-syllabus subjects are hidden automatically.
       </div>
 
       <div class="summary" id="summary"></div>
@@ -752,22 +747,134 @@ const exams = {
 };
 
 const flatExamLabels = {};
-Object.values(exams).forEach(list => list.forEach(([code, label]) => { flatExamLabels[code] = label; }));
+const examToCategory = {};
+Object.entries(exams).forEach(([cat, list]) => {
+  list.forEach(([code, label]) => {
+    flatExamLabels[code] = label;
+    examToCategory[code] = cat;
+  });
+});
 
-const govtSubjectLabels = {
-  MIXED: 'Mixed Practice (All Subjects)',
-  MATHS: 'Mathematics',
-  REASONING: 'Reasoning',
-  ENGLISH: 'English',
-  GKGA: 'GK / General Awareness'
+const SUBJECT_META = {
+  MIXED:             'Mixed Practice (All Syllabus Subjects)',
+  MATHS:             'Mathematics',
+  REASONING:         'Reasoning',
+  ENGLISH:           'English',
+  HINDI:             'Hindi (हिन्दी)',
+  GKGA:              'GK / General Awareness',
+  SCIENCE:           'General Science',
+  PHYSICS:           'Physics',
+  CHEMISTRY:         'Chemistry',
+  BIOLOGY:           'Biology',
+  SST:               'Social Science',
+  HISTORY:           'History',
+  GEOGRAPHY:         'Geography',
+  POLITY:            'Polity / Civics',
+  ECONOMICS:         'Economics',
+  COMPUTER:          'Computer Awareness',
+  BANKING_AWARENESS: 'General / Banking Awareness',
+  CURRENT_AFFAIRS:   'Current Affairs',
+  STATE_GK:          'State GK',
+  CSAT:              'CSAT (Aptitude & Comprehension)',
+  CDP:               'Child Dev. & Pedagogy (CDP)',
+  EVS:               'Environmental Studies (EVS)'
 };
 
-const boardSubjectLabels = {
-  MIXED: 'Mixed Practice (All Subjects)',
-  MATHS: 'Mathematics',
-  REASONING: 'Science (Physics & Chemistry)',
-  ENGLISH: 'English Grammar & Literature',
-  GKGA: 'Social Science / Biology / Economics'
+const EXAM_SYLLABUS = {
+  // 10th & 12th Boards
+  CLASS10_CBSE:  ['MATHS', 'SCIENCE', 'SST', 'ENGLISH', 'HINDI'],
+  CLASS10_STATE: ['MATHS', 'SCIENCE', 'SST', 'ENGLISH', 'HINDI'],
+  CLASS10_ICSE:  ['MATHS', 'SCIENCE', 'SST', 'ENGLISH', 'HINDI'],
+  CLASS12_CBSE:  ['MATHS', 'PHYSICS', 'CHEMISTRY', 'BIOLOGY', 'ENGLISH', 'HINDI', 'HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS'],
+  CLASS12_STATE: ['MATHS', 'PHYSICS', 'CHEMISTRY', 'BIOLOGY', 'ENGLISH', 'HINDI', 'HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS'],
+  CLASS12_ICSE:  ['MATHS', 'PHYSICS', 'CHEMISTRY', 'BIOLOGY', 'ENGLISH', 'HINDI', 'HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS'],
+
+  // SSC
+  CHSL:      ['MATHS', 'REASONING', 'ENGLISH', 'GKGA', 'COMPUTER'],
+  CGL:       ['MATHS', 'REASONING', 'ENGLISH', 'GKGA', 'COMPUTER'],
+  MTS:       ['MATHS', 'REASONING', 'ENGLISH', 'GKGA'],
+  GD:        ['MATHS', 'REASONING', 'HINDI', 'ENGLISH', 'GKGA'],
+  CPO:       ['MATHS', 'REASONING', 'ENGLISH', 'GKGA'],
+  STENO:     ['REASONING', 'ENGLISH', 'GKGA'],
+  SELECTION: ['MATHS', 'REASONING', 'ENGLISH', 'GKGA'],
+  JE:        ['REASONING', 'GKGA'],
+  JHT:       ['HINDI', 'ENGLISH'],
+
+  // Railway (No English)
+  RRB_NTPC:        ['MATHS', 'REASONING', 'SCIENCE', 'GKGA'],
+  RRB_GROUP_D:     ['MATHS', 'REASONING', 'SCIENCE', 'GKGA'],
+  RRB_ALP:         ['MATHS', 'REASONING', 'SCIENCE', 'GKGA'],
+  RRB_TECH:        ['MATHS', 'REASONING', 'SCIENCE', 'GKGA'],
+  RRB_JE:          ['MATHS', 'REASONING', 'SCIENCE', 'GKGA', 'COMPUTER'],
+  RRB_PARAMEDICAL: ['MATHS', 'REASONING', 'SCIENCE', 'GKGA'],
+  RPF_SI:          ['MATHS', 'REASONING', 'GKGA'],
+  RPF_CONSTABLE:   ['MATHS', 'REASONING', 'GKGA'],
+
+  // Banking & Insurance
+  IBPS_PO:         ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  IBPS_CLERK:      ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  IBPS_RRB_PO:     ['MATHS', 'REASONING', 'ENGLISH', 'HINDI', 'BANKING_AWARENESS', 'COMPUTER'],
+  IBPS_RRB_CLERK:  ['MATHS', 'REASONING', 'ENGLISH', 'HINDI', 'BANKING_AWARENESS', 'COMPUTER'],
+  SBI_PO:          ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  SBI_CLERK:       ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  RBI_GRADE_B:     ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'ECONOMICS'],
+  RBI_ASSISTANT:   ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  NABARD_A:        ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER', 'ECONOMICS'],
+  SEBI_A:          ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'ECONOMICS'],
+  LIC_AAO:         ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  LIC_ADO:         ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS'],
+  NIACL_AO:        ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+  NIACL_ASSISTANT: ['MATHS', 'REASONING', 'ENGLISH', 'BANKING_AWARENESS', 'COMPUTER'],
+
+  // Police
+  BIHAR_POLICE:   ['HINDI', 'ENGLISH', 'MATHS', 'SCIENCE', 'SST', 'GKGA'],
+  UP_POLICE:      ['HINDI', 'MATHS', 'REASONING', 'GKGA'],
+  DELHI_POLICE:   ['MATHS', 'REASONING', 'GKGA', 'COMPUTER'],
+  RAJ_POLICE:     ['REASONING', 'COMPUTER', 'GKGA', 'STATE_GK'],
+  MP_POLICE:      ['MATHS', 'REASONING', 'SCIENCE', 'GKGA'],
+  HARYANA_POLICE: ['MATHS', 'REASONING', 'SCIENCE', 'ENGLISH', 'HINDI', 'COMPUTER', 'GKGA'],
+  MAHA_POLICE:    ['MATHS', 'REASONING', 'GKGA'],
+
+  // State PSC
+  BPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'MATHS', 'STATE_GK', 'CURRENT_AFFAIRS'],
+  UPPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  MPPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  RPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  JPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  UKPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  HPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  MPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  WBPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  OPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  CGPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  GPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  APPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  TSPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  KPSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  TNPSC:      ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  KERALA_PSC: ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+  APSC:       ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'STATE_GK', 'CSAT'],
+
+  // Civil Services
+  UPSC_CSE:  ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'CSAT'],
+  UPSC_CAPF: ['HISTORY', 'GEOGRAPHY', 'POLITY', 'ECONOMICS', 'SCIENCE', 'CURRENT_AFFAIRS', 'REASONING', 'MATHS'],
+  UPSC_CDS:  ['ENGLISH', 'GKGA', 'MATHS'],
+  UPSC_NDA:  ['MATHS', 'ENGLISH', 'PHYSICS', 'CHEMISTRY', 'BIOLOGY', 'HISTORY', 'GEOGRAPHY', 'CURRENT_AFFAIRS'],
+
+  // Teaching
+  CTET:  ['CDP', 'HINDI', 'ENGLISH', 'MATHS', 'EVS', 'SCIENCE', 'SST'],
+  BTET:  ['CDP', 'HINDI', 'ENGLISH', 'MATHS', 'EVS', 'SCIENCE', 'SST'],
+  STET:  ['CDP', 'HINDI', 'ENGLISH', 'MATHS', 'SCIENCE', 'SST', 'REASONING', 'GKGA'],
+  UPTET: ['CDP', 'HINDI', 'ENGLISH', 'MATHS', 'EVS', 'SCIENCE', 'SST'],
+  KVS:   ['CDP', 'HINDI', 'ENGLISH', 'REASONING', 'COMPUTER', 'MATHS', 'EVS', 'GKGA'],
+  NVS:   ['CDP', 'HINDI', 'ENGLISH', 'REASONING', 'COMPUTER', 'GKGA'],
+  DSSSB: ['MATHS', 'REASONING', 'ENGLISH', 'HINDI', 'GKGA', 'CDP'],
+
+  // Defence
+  AGNIVEER:    ['MATHS', 'REASONING', 'SCIENCE', 'ENGLISH', 'GKGA'],
+  AFCAT:       ['ENGLISH', 'MATHS', 'REASONING', 'GKGA'],
+  NAVY:        ['MATHS', 'PHYSICS', 'SCIENCE', 'ENGLISH', 'GKGA', 'REASONING'],
+  COAST_GUARD: ['MATHS', 'SCIENCE', 'PHYSICS', 'ENGLISH', 'REASONING', 'GKGA']
 };
 
 const languageLabels = {
@@ -800,27 +907,53 @@ function normaliseLanguage(value) {
 
 function normaliseSubject(value) {
   const subject = String(value || '').trim().toUpperCase();
-  return govtSubjectLabels[subject] ? subject : 'MIXED';
+  return SUBJECT_META[subject] ? subject : 'MIXED';
 }
 
-function getSubjectMap(category) {
-  return category === 'BOARD' ? boardSubjectLabels : govtSubjectLabels;
+function getExamSubjects(examCode) {
+  const code = String(examCode || '').trim().toUpperCase();
+  if (Array.isArray(EXAM_SYLLABUS[code]) && EXAM_SYLLABUS[code].length > 0) {
+    return EXAM_SYLLABUS[code];
+  }
+  if (code.startsWith('CLASS10')) return EXAM_SYLLABUS.CLASS10_CBSE;
+  if (code.startsWith('CLASS12')) return EXAM_SYLLABUS.CLASS12_CBSE;
+  return ['MATHS', 'REASONING', 'ENGLISH', 'GKGA'];
 }
 
-function updateSubjectOptions(category, selectedSubject) {
-  const map = getSubjectMap(category);
-  const currentVal = selectedSubject || $('subject').value || 'MIXED';
+function getSubjectLabel(code, examCode) {
+  const norm = normaliseSubject(code);
+  const upperExam = String(examCode || '').toUpperCase();
+  const cat = examToCategory[upperExam] || '';
+  if (norm === 'SCIENCE' && upperExam.startsWith('CLASS10')) return 'Science';
+  if (norm === 'POLITY' && upperExam.startsWith('CLASS12')) return 'Political Science';
+  if (norm === 'MATHS' && cat === 'BANKING') return 'Quantitative Aptitude (Maths)';
+  if (norm === 'GKGA' && (cat === 'CIVIL' || cat === 'STATE')) return 'General Studies (GS)';
+  return SUBJECT_META[norm] || String(code || 'Mixed Practice');
+}
+
+function updateSubjectOptions(examCode, selectedSubject) {
+  const allowed = getExamSubjects(examCode);
+  const currentVal = normaliseSubject(selectedSubject || $('subject').value || 'MIXED');
   $('subject').innerHTML = '';
-  Object.entries(map).forEach(([code, label]) => {
+
+  const mixedOpt = document.createElement('option');
+  mixedOpt.value = 'MIXED';
+  mixedOpt.textContent = SUBJECT_META.MIXED;
+  $('subject').appendChild(mixedOpt);
+
+  allowed.forEach(code => {
     const opt = document.createElement('option');
     opt.value = code;
-    opt.textContent = label;
+    opt.textContent = getSubjectLabel(code, examCode);
     $('subject').appendChild(opt);
   });
-  $('subject').value = map[currentVal] ? currentVal : 'MIXED';
+
+  $('subject').value = (currentVal === 'MIXED' || allowed.includes(currentVal)) ? currentVal : 'MIXED';
+  const name = flatExamLabels[examCode] || examCode;
+  $('syllabusHint').textContent = `${name}: ${allowed.length} syllabus subjects (${allowed.map(c => getSubjectLabel(c, examCode)).join(', ')}).`;
 }
 
-function fillExams(category, selected) {
+function fillExams(category, selected, preferredSubject) {
   const cat = normaliseCategory(category);
   $('exam').innerHTML = '';
   const list = exams[cat] || [];
@@ -834,7 +967,7 @@ function fillExams(category, selected) {
   if (target && [...$('exam').options].some(option => option.value === target)) {
     $('exam').value = target;
   }
-  updateSubjectOptions(cat);
+  updateSubjectOptions($('exam').value, preferredSubject || 'MIXED');
 }
 
 function current() {
@@ -848,15 +981,13 @@ function current() {
 }
 
 function examLabel(settings) {
-  const cat = normaliseCategory(settings.category);
-  const item = (exams[cat] || []).find(entry => entry[0] === settings.exam);
-  return item ? item[1] : settings.exam;
+  return flatExamLabels[settings.exam] || settings.exam;
 }
 
 function formatSummary(settings) {
   const cat = normaliseCategory(settings.category);
-  const subMap = getSubjectMap(cat);
-  return `${categoryLabels[cat] || cat} · ${examLabel(settings)} · ${subMap[settings.subject] || settings.subject} · ${languageLabels[settings.language] || settings.language} · ${settings.count} questions`;
+  const subLabel = getSubjectLabel(settings.subject, settings.exam);
+  return `${categoryLabels[cat] || cat} · ${examLabel(settings)} · ${subLabel} · ${languageLabels[settings.language] || settings.language} · ${settings.count} questions`;
 }
 
 function updateSummary() {
@@ -871,7 +1002,9 @@ function loadSaved() {
     const list = exams[category] || [];
     const exam = list.some(item => item[0] === saved.exam)
       ? saved.exam : (category === 'SSC' ? 'CHSL' : (list[0] && list[0][0]));
-    const subject = normaliseSubject(saved.subject);
+    const allowed = getExamSubjects(exam);
+    const rawSub = normaliseSubject(saved.subject);
+    const subject = (rawSub === 'MIXED' || allowed.includes(rawSub)) ? rawSub : 'MIXED';
     const count = [10, 20, 25, 40, 50].includes(Number(saved.count))
       ? Number(saved.count) : 40;
     return { category, exam, subject, language: normaliseLanguage(saved.language), count };
@@ -884,8 +1017,7 @@ function applySettings(settings) {
   if (!settings) return;
   const cat = normaliseCategory(settings.category);
   $('category').value = cat;
-  fillExams(cat, settings.exam);
-  updateSubjectOptions(cat, normaliseSubject(settings.subject));
+  fillExams(cat, settings.exam, settings.subject);
   $('language').value = normaliseLanguage(settings.language);
   $('count').value = [10, 20, 25, 40, 50].includes(Number(settings.count))
     ? String(settings.count) : '40';
@@ -1099,9 +1231,7 @@ function renderHistory() {
 
     const title = document.createElement('strong');
     const examName = flatExamLabels[item.exam] || item.exam || 'Practice Session';
-    const subKey = String(item.subject || 'MIXED').toUpperCase();
-    const isBoard = /^(CLASS10|CLASS12)/i.test(String(item.exam || ''));
-    const subLabel = (isBoard ? boardSubjectLabels : govtSubjectLabels)[subKey] || item.subject || 'MIXED';
+    const subLabel = getSubjectLabel(item.subject || 'MIXED', item.exam || '');
     title.textContent = `${examName} · ${subLabel}`;
 
     const meta = document.createElement('div');
@@ -1177,9 +1307,10 @@ function beginPractice(settings) {
   const category = normaliseCategory(settings.category);
   const exam = String(settings.exam).trim();
   const language = normaliseLanguage(settings.language);
-  const subject = normaliseSubject(settings.subject);
+  const allowed = getExamSubjects(exam);
+  const rawSub = normaliseSubject(settings.subject);
+  const subject = (rawSub === 'MIXED' || allowed.includes(rawSub)) ? rawSub : 'MIXED';
   const questionCount = Math.min(Math.max(Number(settings.count) || 40, 1), 50);
-  const subMap = getSubjectMap(category);
   const tgId = getLinkedTelegramId();
 
   const session = {
@@ -1187,7 +1318,7 @@ function beginPractice(settings) {
     exam,
     examLabel: examLabel({ category, exam }),
     subject,
-    subjectLabel: subMap[subject] || subject,
+    subjectLabel: getSubjectLabel(subject, exam),
     count: questionCount,
     questionCount,
     language,
@@ -1233,7 +1364,12 @@ $('category').addEventListener('change', () => {
   updateSummary();
 });
 
-['exam', 'subject', 'language', 'count'].forEach(id => {
+$('exam').addEventListener('change', () => {
+  updateSubjectOptions($('exam').value, $('subject').value);
+  updateSummary();
+});
+
+['subject', 'language', 'count'].forEach(id => {
   $(id).addEventListener('change', updateSummary);
 });
 
@@ -1295,7 +1431,7 @@ if (urlCategory) {
   applySettings(saved);
   showSaved(saved);
 } else {
-  fillExams('SSC', 'CHSL');
+  fillExams('SSC', 'CHSL', 'MIXED');
   updateSummary();
 }
 
