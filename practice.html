@@ -94,7 +94,14 @@ a{text-decoration:none}
 .progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2458c6,#5b8df0);border-radius:20px;transition:width .2s}
 .question-panel{padding:24px}
 .q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px;flex-wrap:wrap}
+.q-meta-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .subject{background:var(--blue2);color:var(--blue);border-radius:30px;padding:7px 11px;font-size:11px;font-weight:750}
+.pyq-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:5px 10px;border-radius:30px;font-size:11px;font-weight:750;
+}
+.pyq-badge.is-pyq{background:var(--greenbg);color:var(--green);border:1px solid rgba(21,151,104,.3)}
+.pyq-badge.is-vvi{background:var(--amberbg);color:var(--amber);border:1px solid rgba(212,139,24,.32)}
 .difficulty{font-size:11px;color:var(--muted);font-weight:600}
 .q-title{font-size:clamp(18px,2.5vw,24px);line-height:1.65;font-weight:700;white-space:pre-wrap;margin:0 0 22px}
 .options{display:grid;gap:11px}
@@ -190,6 +197,7 @@ a{text-decoration:none}
 .review-list{padding:20px}
 .review-list h2{font-size:17px;margin:0 0 15px;color:var(--navy)}
 .review-item{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0}
+.review-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .review-q{font-weight:700;line-height:1.55;margin-bottom:9px;white-space:pre-wrap}
 .answer-line{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
 .correct{color:var(--green)}
@@ -198,7 +206,7 @@ a{text-decoration:none}
 .result-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
 .result-actions .btn{flex:1;min-width:170px}
 .limit-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-.modal-backdrop{position:fixed;inset:0;background:#0d193b88;display:grid;place-items:center;padding:18px;z-index:10}
+.modal-backdrop{position:fixed;inset:0;background:#0d193b88;display:grid;place-items:center;padding:18px;z-index:50}
 .modal{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 25px 80px #07142d44}
 .modal h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
 .modal p{font-size:13px;line-height:1.6;color:var(--muted)}
@@ -261,7 +269,13 @@ a{text-decoration:none}
           <div class="progress"><span id="progressFill"></span></div>
         </section>
         <section class="panel question-panel">
-          <div class="q-meta"><span class="subject" id="subjectName">General</span><span class="difficulty" id="difficulty">Practice</span></div>
+          <div class="q-meta">
+            <div class="q-meta-left">
+              <span class="subject" id="subjectName">General</span>
+              <span class="pyq-badge hidden" id="pyqBadge"></span>
+            </div>
+            <span class="difficulty" id="difficulty">Practice</span>
+          </div>
           <h1 class="q-title" id="questionText"></h1>
           <div class="options" id="options"></div>
           <div class="q-tools">
@@ -492,6 +506,30 @@ function formatSubjectName(subjectCode, examCode) {
   if (sub === "ENGLISH") return "English";
   if (sub === "GKGA") return "GK / GA";
   return sub;
+}
+
+function formatPyqLabel(label, year) {
+  const cleanLabel = String(label || "").trim();
+  const cleanYear = year !== null && year !== undefined && String(year).trim() !== ""
+    ? String(year).trim()
+    : "";
+  if (!cleanLabel) return cleanYear;
+  if (cleanYear && !cleanLabel.includes(cleanYear)) {
+    return `${cleanLabel} · ${cleanYear}`;
+  }
+  return cleanLabel;
+}
+
+function getPyqMeta(obj) {
+  const qType = String(obj?.type || obj?.question_type || "practice").trim().toLowerCase();
+  const label = formatPyqLabel(obj?.pyq_label, obj?.pyq_year);
+  if (!label) return null;
+  const isPyq = qType === "pyq";
+  return {
+    isPyq,
+    label,
+    text: (isPyq ? "📌 PYQ · " : "⭐ ") + label
+  };
 }
 
 function getLinkedTelegramId(params) {
@@ -727,6 +765,17 @@ function renderQuestion() {
 
   $("questionNumber").textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
   $("subjectName").textContent = q.topic ? `${subLabel} · ${q.topic}` : subLabel;
+
+  const pyqEl = $("pyqBadge");
+  const pyqMeta = getPyqMeta(q);
+  if (pyqMeta) {
+    pyqEl.textContent = pyqMeta.text;
+    pyqEl.className = "pyq-badge " + (pyqMeta.isPyq ? "is-pyq" : "is-vvi");
+  } else {
+    pyqEl.textContent = "";
+    pyqEl.className = "pyq-badge hidden";
+  }
+
   $("difficulty").textContent = q.difficulty || "Practice";
   $("questionText").textContent = q.question;
 
@@ -990,14 +1039,21 @@ function saveLocalMistakes(questions, results) {
     let saved = JSON.parse(readStore(STORAGE.mistakes) || "[]");
     if (!Array.isArray(saved)) saved = [];
     const map = new Map(saved.map(item => [item.id, item]));
+    const examCode = activeSession?.exam || "";
 
     results.forEach((res, idx) => {
       const q = questions[idx];
       if (!q || !res) return;
       if (res.status === "wrong") {
+        const mergedLabel = formatPyqLabel(
+          res.pyq_label || q.pyq_label,
+          res.pyq_year ?? q.pyq_year
+        );
         map.set(q.id, {
           id: q.id,
-          subject: res.subject || q.subject || "General",
+          subject: formatSubjectName(res.subject || q.subject || "General", examCode),
+          type: res.type || res.question_type || q.type || q.question_type || "practice",
+          pyq_label: mergedLabel,
           question: q.question,
           selected: res.selected,
           correctAnswer: res.correctAnswer,
@@ -1020,6 +1076,7 @@ function saveLocalMistakes(questions, results) {
 function renderResultReview(results) {
   const box = $("reviewAnswers");
   box.innerHTML = "";
+  const examCode = activeSession?.exam || "";
 
   quizQuestions.forEach((q, i) => {
     const res = results[i] || {};
@@ -1030,12 +1087,33 @@ function renderResultReview(results) {
     const item = document.createElement("article");
     item.className = "review-item";
 
+    const badges = document.createElement("div");
+    badges.className = "review-badges";
+
+    const subChip = document.createElement("span");
+    subChip.className = "subject";
+    const subLabel = formatSubjectName(res.subject || q.subject || "General", examCode);
+    subChip.textContent = q.topic ? `${subLabel} · ${q.topic}` : subLabel;
+    badges.appendChild(subChip);
+
+    const pyqMeta = getPyqMeta({
+      type: res.type || res.question_type || q.type || q.question_type,
+      pyq_label: res.pyq_label || q.pyq_label,
+      pyq_year: res.pyq_year ?? q.pyq_year
+    });
+    if (pyqMeta) {
+      const pyqChip = document.createElement("span");
+      pyqChip.className = "pyq-badge " + (pyqMeta.isPyq ? "is-pyq" : "is-vvi");
+      pyqChip.textContent = pyqMeta.text;
+      badges.appendChild(pyqChip);
+    }
+
     const heading = document.createElement("div");
     heading.className = "review-q";
     heading.textContent = `Q${i + 1}. ${q.question}`;
 
     const your = document.createElement("div");
-    your.className = "answer-line " + (user === null ? "wrong" : isCorrect ? "correct" : "wrong");
+    your.className = "answer-line " + (user === null ? "" : isCorrect ? "correct" : "wrong");
     const userOptText = user ? optionText(q, user) : "";
     your.textContent = `Your answer: ${user ? `${user}${userOptText ? `. ${userOptText}` : ""}` : "Not answered"}`;
 
@@ -1044,7 +1122,7 @@ function renderResultReview(results) {
     const rightOptText = res.correctOptionText || (correct ? optionText(q, correct) : "");
     right.textContent = `Correct answer: ${correct || "Not available"}${rightOptText ? `. ${rightOptText}` : ""}`;
 
-    item.append(heading, your, right);
+    item.append(badges, heading, your, right);
 
     if (res.explanation) {
       const exp = document.createElement("div");
@@ -1101,6 +1179,5 @@ document.addEventListener("keydown", e => {
 
 init();
 </script>
-<script src="announcement.js"></script>
 </body>
 </html>
