@@ -1022,7 +1022,9 @@ function renderMistakes() {
 
     const subPill = document.createElement('span');
     subPill.className = 'pill';
-    subPill.textContent = item.subject || 'General';
+    subPill.textContent = item.pyq_label
+      ? `${item.subject || 'General'} · ${item.pyq_label}`
+      : (item.subject || 'General');
 
     const masteredBtn = document.createElement('button');
     masteredBtn.type = 'button';
@@ -1097,7 +1099,10 @@ function renderHistory() {
 
     const title = document.createElement('strong');
     const examName = flatExamLabels[item.exam] || item.exam || 'Practice Session';
-    title.textContent = `${examName} · ${item.subject || 'MIXED'}`;
+    const subKey = String(item.subject || 'MIXED').toUpperCase();
+    const isBoard = /^(CLASS10|CLASS12)/i.test(String(item.exam || ''));
+    const subLabel = (isBoard ? boardSubjectLabels : govtSubjectLabels)[subKey] || item.subject || 'MIXED';
+    title.textContent = `${examName} · ${subLabel}`;
 
     const meta = document.createElement('div');
     meta.className = 'history-meta';
