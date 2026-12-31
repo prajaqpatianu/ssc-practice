@@ -910,14 +910,24 @@ function normaliseSubject(value) {
   return SUBJECT_META[subject] ? subject : 'MIXED';
 }
 
-function getExamSubjects(examCode) {
+function getExamSubjects(examCode, language) {
   const code = String(examCode || '').trim().toUpperCase();
+  let list;
   if (Array.isArray(EXAM_SYLLABUS[code]) && EXAM_SYLLABUS[code].length > 0) {
-    return EXAM_SYLLABUS[code];
+    list = EXAM_SYLLABUS[code];
+  } else if (code.startsWith('CLASS10')) {
+    list = EXAM_SYLLABUS.CLASS10_CBSE;
+  } else if (code.startsWith('CLASS12')) {
+    list = EXAM_SYLLABUS.CLASS12_CBSE;
+  } else {
+    list = ['MATHS', 'REASONING', 'ENGLISH', 'GKGA'];
   }
-  if (code.startsWith('CLASS10')) return EXAM_SYLLABUS.CLASS10_CBSE;
-  if (code.startsWith('CLASS12')) return EXAM_SYLLABUS.CLASS12_CBSE;
-  return ['MATHS', 'REASONING', 'ENGLISH', 'GKGA'];
+  const lang = normaliseLanguage(language !== undefined ? language : ($('language') ? $('language').value : 'en'));
+  if (lang === 'en') {
+    const filtered = list.filter(sub => sub !== 'HINDI');
+    if (filtered.length > 0) return filtered;
+  }
+  return list;
 }
 
 function getSubjectLabel(code, examCode) {
@@ -931,8 +941,10 @@ function getSubjectLabel(code, examCode) {
   return SUBJECT_META[norm] || String(code || 'Mixed Practice');
 }
 
-function updateSubjectOptions(examCode, selectedSubject) {
-  const allowed = getExamSubjects(examCode);
+function updateSubjectOptions(examCode, selectedSubject, langOverride) {
+  const lang = normaliseLanguage(langOverride !== undefined ? langOverride : $('language').value);
+  const fullList = getExamSubjects(examCode, 'both');
+  const allowed = getExamSubjects(examCode, lang);
   const currentVal = normaliseSubject(selectedSubject || $('subject').value || 'MIXED');
   $('subject').innerHTML = '';
 
@@ -950,10 +962,11 @@ function updateSubjectOptions(examCode, selectedSubject) {
 
   $('subject').value = (currentVal === 'MIXED' || allowed.includes(currentVal)) ? currentVal : 'MIXED';
   const name = flatExamLabels[examCode] || examCode;
-  $('syllabusHint').textContent = `${name}: ${allowed.length} syllabus subjects (${allowed.map(c => getSubjectLabel(c, examCode)).join(', ')}).`;
+  const hindiHiddenNote = (lang === 'en' && fullList.includes('HINDI')) ? ' · Hindi hidden in English mode' : '';
+  $('syllabusHint').textContent = `${name}: ${allowed.length} syllabus subjects (${allowed.map(c => getSubjectLabel(c, examCode)).join(', ')})${hindiHiddenNote}.`;
 }
 
-function fillExams(category, selected, preferredSubject) {
+function fillExams(category, selected, preferredSubject, langOverride) {
   const cat = normaliseCategory(category);
   $('exam').innerHTML = '';
   const list = exams[cat] || [];
@@ -967,7 +980,7 @@ function fillExams(category, selected, preferredSubject) {
   if (target && [...$('exam').options].some(option => option.value === target)) {
     $('exam').value = target;
   }
-  updateSubjectOptions($('exam').value, preferredSubject || 'MIXED');
+  updateSubjectOptions($('exam').value, preferredSubject || 'MIXED', langOverride);
 }
 
 function current() {
@@ -1002,12 +1015,13 @@ function loadSaved() {
     const list = exams[category] || [];
     const exam = list.some(item => item[0] === saved.exam)
       ? saved.exam : (category === 'SSC' ? 'CHSL' : (list[0] && list[0][0]));
-    const allowed = getExamSubjects(exam);
+    const language = normaliseLanguage(saved.language);
+    const allowed = getExamSubjects(exam, language);
     const rawSub = normaliseSubject(saved.subject);
     const subject = (rawSub === 'MIXED' || allowed.includes(rawSub)) ? rawSub : 'MIXED';
     const count = [10, 20, 25, 40, 50].includes(Number(saved.count))
       ? Number(saved.count) : 40;
-    return { category, exam, subject, language: normaliseLanguage(saved.language), count };
+    return { category, exam, subject, language, count };
   } catch (error) {
     return null;
   }
@@ -1016,9 +1030,10 @@ function loadSaved() {
 function applySettings(settings) {
   if (!settings) return;
   const cat = normaliseCategory(settings.category);
+  const lang = normaliseLanguage(settings.language);
   $('category').value = cat;
-  fillExams(cat, settings.exam, settings.subject);
-  $('language').value = normaliseLanguage(settings.language);
+  $('language').value = lang;
+  fillExams(cat, settings.exam, settings.subject, lang);
   $('count').value = [10, 20, 25, 40, 50].includes(Number(settings.count))
     ? String(settings.count) : '40';
   updateSummary();
@@ -1307,7 +1322,7 @@ function beginPractice(settings) {
   const category = normaliseCategory(settings.category);
   const exam = String(settings.exam).trim();
   const language = normaliseLanguage(settings.language);
-  const allowed = getExamSubjects(exam);
+  const allowed = getExamSubjects(exam, language);
   const rawSub = normaliseSubject(settings.subject);
   const subject = (rawSub === 'MIXED' || allowed.includes(rawSub)) ? rawSub : 'MIXED';
   const questionCount = Math.min(Math.max(Number(settings.count) || 40, 1), 50);
@@ -1369,7 +1384,12 @@ $('exam').addEventListener('change', () => {
   updateSummary();
 });
 
-['subject', 'language', 'count'].forEach(id => {
+$('language').addEventListener('change', () => {
+  updateSubjectOptions($('exam').value, $('subject').value);
+  updateSummary();
+});
+
+['subject', 'count'].forEach(id => {
   $(id).addEventListener('change', updateSummary);
 });
 
@@ -1420,11 +1440,12 @@ const saved = loadSaved();
 if (urlCategory) {
   const cat = normaliseCategory(urlCategory);
   $('category').value = cat;
-  fillExams(cat);
+  const lang = saved ? normaliseLanguage(saved.language) : normaliseLanguage($('language').value);
+  $('language').value = lang;
   if (saved) {
-    $('language').value = normaliseLanguage(saved.language);
     $('count').value = String(saved.count || 40);
   }
+  fillExams(cat, null, 'MIXED', lang);
   updateSummary();
   showForm();
 } else if (saved) {
