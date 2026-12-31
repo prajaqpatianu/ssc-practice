@@ -327,6 +327,13 @@ button.secondary:hover{border-color:var(--blue);color:var(--blue)}
   color:var(--green);
 }
 .mini-btn.green:hover{opacity:.88}
+.toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-btn.blue{
+  background:var(--blue);
+  border-color:var(--blue);
+  color:#ffffff;
+}
+.mini-btn.blue:hover{background:var(--blue-dark);border-color:var(--blue-dark);color:#ffffff}
 .mistake-list,.history-list{
   display:grid;
   gap:12px;
@@ -599,7 +606,10 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
     <div id="mistakesPane">
       <div class="mistake-toolbar" id="mistakeToolbar" hidden>
         <span id="mistakeCountNote">Wrong answers from your website tests are saved here automatically.</span>
-        <button class="mini-btn" id="clearMistakesBtn" type="button">Clear All</button>
+        <div class="toolbar-actions">
+          <button class="mini-btn blue" id="downloadMistakesPdfBtn" type="button">📄 Download PDF</button>
+          <button class="mini-btn" id="clearMistakesBtn" type="button">Clear All</button>
+        </div>
       </div>
       <div class="mistake-list" id="mistakeList"></div>
       <div class="tracker-empty" id="mistakeEmpty">
@@ -1291,6 +1301,516 @@ $('tabHistory').addEventListener('click', () => {
   $('historyPane').hidden = false;
   $('mistakesPane').hidden = true;
 });
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
+function buildMistakesPrintHtml(mistakes) {
+  const savedCfg = loadSaved();
+  const examName = savedCfg ? examLabel(savedCfg) : 'SIKSHORA Practice';
+  let logoUrl = 'https://sikshora.in/assets/sikshora-icon.png';
+  try {
+    if (window.location && /^https?:/i.test(window.location.protocol)) {
+      logoUrl = new URL('assets/sikshora-icon.png', window.location.href).href;
+    }
+  } catch (_) {}
+
+  let dateLabel = '';
+  try {
+    dateLabel = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }).format(new Date());
+  } catch (_) {
+    dateLabel = new Date().toISOString().slice(0, 10);
+  }
+
+  const cardsHtml = mistakes.map((item, idx) => {
+    const tag = item.pyq_label
+      ? `${item.subject || 'General'} · ${item.pyq_label}`
+      : (item.subject || 'General');
+    const rightDetail = item.correctOptionText ? ` (${item.correctOptionText})` : '';
+    const expHtml = item.explanation
+      ? `<div class="box"><strong>Explanation:</strong> ${escapeHtml(item.explanation)}</div>`
+      : '';
+    const scHtml = item.shortcut
+      ? `<div class="box shortcut"><strong>Shortcut / Trick:</strong> ${escapeHtml(item.shortcut)}</div>`
+      : '';
+    return `
+      <article class="card">
+        <div class="meta">
+          <span class="qnum">Q${idx + 1}</span>
+          <span class="tag">${escapeHtml(tag)}</span>
+        </div>
+        <div class="question">${escapeHtml(item.question || 'Question unavailable')}</div>
+        <div class="answers">
+          <span class="wrong">✗ Your Answer: ${escapeHtml(item.selected || '—')}</span>
+          <span class="right">✓ Correct Answer: ${escapeHtml(item.correctAnswer || '—')}${escapeHtml(rightDetail)}</span>
+        </div>
+        ${expHtml}
+        ${scHtml}
+      </article>
+    `;
+  }).join('');
+
+  const safeLogoUrl = escapeHtml(logoUrl);
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIKSHORA Mistake Notebook (${escapeHtml(examName)})</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f5f7fc;
+    color: #17213b;
+    font-family: Inter, "Noto Sans Devanagari", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Repeating Diagonal Watermark Layer across every printed page */
+  .watermark-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 42px 24px;
+  }
+  .wm-item {
+    transform: rotate(-30deg);
+    text-align: center;
+    user-select: none;
+    color: rgba(16, 27, 60, 0.065);
+    white-space: nowrap;
+  }
+  .wm-item.center {
+    color: rgba(16, 27, 60, 0.08);
+  }
+  .wm-main {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: 8px;
+    line-height: 1.05;
+  }
+  .wm-sub {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+  .wm-mini {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: rgba(16, 27, 60, 0.05);
+  }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #101b3c;
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .toolbar strong { font-size: 14px; }
+  .toolbar-btns { display: flex; gap: 8px; }
+  .tbtn {
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tbtn.primary { background: #315efb; color: #fff; }
+  .tbtn.ghost { background: rgba(255,255,255,.14); color: #fff; }
+  .sheet {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 20px auto 34px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: 0 10px 30px rgba(16,27,60,.08);
+  }
+  .doc-head {
+    border-bottom: 2px solid #e5eaf3;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    object-fit: contain;
+    background: #eef2ff;
+    border: 1px solid #dfe6f2;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .brand-fallback {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #101b3c, #315efb);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #101b3c;
+    letter-spacing: -.4px;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: #315efb;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+  .doc-meta {
+    text-align: right;
+    font-size: 12px;
+    color: #5b6782;
+  }
+  .doc-meta strong { color: #101b3c; }
+  .card {
+    border: 1px solid #dfe6f2;
+    border-radius: 11px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+  .qnum {
+    background: #101b3c;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .tag {
+    background: #eef2ff;
+    color: #2448d8;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+  }
+  .question {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #101b3c;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+  }
+  .answers {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .wrong { color: #c93847; font-weight: 600; }
+  .right { color: #118057; font-weight: 700; }
+  .box {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-left: 3px solid #315efb;
+    background: #f6f8fd;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #36425e;
+    white-space: pre-wrap;
+  }
+  .box.shortcut {
+    border-left-color: #159768;
+    background: #eefaf4;
+  }
+  /* Bottom / Last-Page Website & Telegram Promo Card */
+  .promo-wrap {
+    margin-top: 22px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #101b3c 0%, #1d3a8a 60%, #2448d8 100%);
+    color: #ffffff;
+    padding: 18px 20px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .promo-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+  }
+  .promo-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .promo-head-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+  .promo-head-sub {
+    font-size: 11.5px;
+    color: #cfe0ff;
+    margin-top: 2px;
+  }
+  .promo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .promo-card {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 12px 13px;
+  }
+  .promo-card h3 {
+    margin: 0 0 5px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .promo-card p {
+    margin: 0 0 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #e3ecff;
+  }
+  .promo-link {
+    display: inline-block;
+    background: #ffffff;
+    color: #101b3c;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+  .doc-foot {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #e5eaf3;
+    text-align: center;
+    font-size: 11px;
+    color: #6b7690;
+  }
+  .doc-foot a {
+    color: #2448d8;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  @media (max-width: 600px) {
+    .promo-grid { grid-template-columns: 1fr; }
+    .doc-meta { text-align: left; }
+  }
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .sheet {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .promo-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="wm-item">
+      <div class="wm-mini">SIKSHORA · sikshora.in</div>
+    </div>
+    <div class="wm-item center">
+      <div class="wm-main">SIKSHORA</div>
+      <div class="wm-sub">sikshora.in · @Sikshorabot</div>
+    </div>
+    <div class="wm-item">
+      <div class="wm-mini">t.me/Sikshorabot · SIKSHORA</div>
+    </div>
+  </div>
+
+  <div class="toolbar no-print">
+    <strong>SIKSHORA Mistake Notebook · Ready to Save as PDF</strong>
+    <div class="toolbar-btns">
+      <button class="tbtn primary" type="button" onclick="window.print()">🖨️ Save as PDF / Print</button>
+      <button class="tbtn ghost" type="button" onclick="window.close()">✕ Close</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <header class="doc-head">
+      <div class="brand-lockup">
+        <img class="brand-logo" src="${safeLogoUrl}" alt="SIKSHORA Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="brand-fallback" aria-hidden="true">S</div>
+        <div>
+          <div class="brand-title">SIKSHORA · Mistake Notebook</div>
+          <div class="brand-sub">Learn. Practice. Progress. · sikshora.in · @Sikshorabot</div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div><strong>Target:</strong> ${escapeHtml(examName)}</div>
+        <div><strong>Saved Mistakes:</strong> ${mistakes.length} · <strong>Date:</strong> ${escapeHtml(dateLabel)}</div>
+      </div>
+    </header>
+
+    ${cardsHtml}
+
+    <section class="promo-wrap">
+      <div class="promo-head">
+        <img class="promo-logo" src="${safeLogoUrl}" alt="SIKSHORA" onerror="this.style.display='none';">
+        <div>
+          <div class="promo-head-title">Apni Preparation ko Next Level par Le Jayein — SIKSHORA ke Saath!</div>
+          <div class="promo-head-sub">Class 10th &amp; 12th Boards (CBSE, State Board, ICSE) + 70+ Govt Exams (SSC, Railway, Banking, Police, State PSC, UPSC, Teaching &amp; Defence)</div>
+        </div>
+      </div>
+      <div class="promo-grid">
+        <div class="promo-card">
+          <h3>🌐 SIKSHORA Website</h3>
+          <p>Syllabus-matched full practice sets, real exam timer, English / हिन्दी / Bilingual questions, PYQ &amp; VVI badges, aur Mistake Notebook PDF export — bilkul free daily practice ke saath.</p>
+          <a class="promo-link" href="https://sikshora.in" target="_blank" rel="noopener">Visit: sikshora.in →</a>
+        </div>
+        <div class="promo-card">
+          <h3>✈️ SIKSHORA Telegram Bot</h3>
+          <p>Seedha Telegram par roz ke Quick 10 &amp; Full quizzes, instant explanations, shortcut tricks, daily streak tracking, smart reminders aur website ke saath auto-synced scorecard.</p>
+          <a class="promo-link" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Join: @Sikshorabot →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-foot">
+      Generated from <strong>SIKSHORA Mistake Notebook</strong> · Website: <a href="https://sikshora.in" target="_blank" rel="noopener">sikshora.in</a> · Telegram Bot: <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">@Sikshorabot</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var printed = false;
+      function triggerPrint() {
+        if (printed) return;
+        printed = true;
+        setTimeout(function () { window.print(); }, 250);
+      }
+      var imgs = Array.prototype.slice.call(document.images || []);
+      var imgPromises = imgs.map(function (img) {
+        if (img.complete) return Promise.resolve();
+        return new Promise(function (resolve) {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      });
+      var fontReady = (document.fonts && document.fonts.ready)
+        ? document.fonts.ready.catch(function () {})
+        : Promise.resolve();
+      Promise.all([fontReady].concat(imgPromises)).then(triggerPrint);
+      setTimeout(triggerPrint, 1200);
+    })();
+  <\/script>
+</body>
+</html>`;
+}
+
+function exportMistakesToPdf() {
+  const mistakes = readJsonStore(MISTAKES_KEY);
+  if (!mistakes.length) {
+    alert('Your Mistake Notebook is empty right now.');
+    return;
+  }
+
+  const html = buildMistakesPrintHtml(mistakes);
+  const printWin = window.open('', '_blank');
+
+  if (printWin) {
+    printWin.document.open();
+    printWin.document.write(html);
+    printWin.document.close();
+    return;
+  }
+
+  // Fallback if browser blocks popups: print via hidden iframe
+  const oldFrame = document.getElementById('sikshoraPrintFrame');
+  if (oldFrame) oldFrame.remove();
+  const iframe = document.createElement('iframe');
+  iframe.id = 'sikshoraPrintFrame';
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  document.body.appendChild(iframe);
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+}
+
+$('downloadMistakesPdfBtn').addEventListener('click', exportMistakesToPdf);
 
 $('clearMistakesBtn').addEventListener('click', () => {
   if (confirm('Clear all saved mistakes on this device?')) {
