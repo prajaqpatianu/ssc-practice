@@ -334,6 +334,20 @@ button.secondary:hover{border-color:var(--blue);color:var(--blue)}
   color:#ffffff;
 }
 .mini-btn.blue:hover{background:var(--blue-dark);border-color:var(--blue-dark);color:#ffffff}
+.pdf-ready-bar{
+  margin-bottom:12px;
+  padding:11px 14px;
+  border-radius:12px;
+  background:var(--soft);
+  border:1px solid var(--blue);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:13px;
+  color:var(--navy);
+}
 .mistake-list,.history-list{
   display:grid;
   gap:12px;
@@ -604,6 +618,10 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
     </div>
 
     <div id="mistakesPane">
+      <div class="pdf-ready-bar" id="pdfReadyBar" hidden>
+        <span id="pdfReadyText">✅ Telegram Mistake Notebook synced! Tap button to save your PDF.</span>
+        <button class="mini-btn blue" id="pdfReadyBtn" type="button">📄 Open Mistake PDF</button>
+      </div>
       <div class="mistake-toolbar" id="mistakeToolbar" hidden>
         <span id="mistakeCountNote">Wrong answers from your website tests are saved here automatically.</span>
         <div class="toolbar-actions">
@@ -635,7 +653,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
   </div>
 </div></main>
 
-<footer><div class="wrap"><strong>SIKSHORA</strong> · Learn. Practice. Progress.</div></footer>
+<footer><div class="wrap"><a href="https://sikshora.in" target="_blank" rel="noopener"><strong>SIKSHORA</strong></a> · Learn. Practice. Progress. · <a href="https://sikshora.in" target="_blank" rel="noopener" style="text-decoration:underline">sikshora.in</a> · <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener" style="text-decoration:underline">@Sikshorabot</a></div></footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -1076,41 +1094,97 @@ function getLinkedTelegramId() {
   }
 }
 
+let syncedTelegramExamLabel = '';
+
+function mergeTelegramMistakes(tgMistakes) {
+  if (!Array.isArray(tgMistakes) || !tgMistakes.length) return;
+  const local = readJsonStore(MISTAKES_KEY);
+  const map = new Map();
+  tgMistakes.forEach(item => {
+    if (item && item.id) map.set(item.id, item);
+  });
+  local.forEach(item => {
+    if (item && item.id && !map.has(item.id)) {
+      map.set(item.id, item);
+    }
+  });
+  const merged = [...map.values()].slice(0, 100);
+  try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(merged)); } catch (_) {}
+}
+
 async function initTelegramSync() {
+  const params = new URLSearchParams(window.location.search);
+  const autoOpenPdf = params.get('pdf') === '1';
   const tgId = getLinkedTelegramId();
   if (!tgId) return;
 
   $('syncCard').hidden = false;
-  $('syncBadge').textContent = 'Telegram ID: ' + tgId;
+  $('syncBadge').textContent = 'Telegram Synced ✓';
 
-  try {
-    const res = await fetch(`${WORKER_API_BASE}/api/stats?tg=${encodeURIComponent(tgId)}`, { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    const stats = data && data.stats ? data.stats : null;
-    if (!stats) return;
+  const [statsRes, mistakesRes] = await Promise.allSettled([
+    fetch(`${WORKER_API_BASE}/api/stats?tg=${encodeURIComponent(tgId)}`, { cache: 'no-store' }),
+    fetch(`${WORKER_API_BASE}/api/mistakes?tg=${encodeURIComponent(tgId)}&limit=50`, { cache: 'no-store' })
+  ]);
 
-    let totalQuizzes = 0;
-    let totalAttempted = 0;
-    let totalCorrect = 0;
-    Object.values(stats.exams || {}).forEach(ex => {
-      totalQuizzes += Number(ex.quizzes) || 0;
-      totalAttempted += Number(ex.attempted) || 0;
-      totalCorrect += Number(ex.correct) || 0;
-    });
+  if (statsRes.status === 'fulfilled' && statsRes.value && statsRes.value.ok) {
+    try {
+      const data = await statsRes.value.json();
+      const stats = data && data.stats ? data.stats : null;
+      if (stats) {
+        let totalQuizzes = 0;
+        let totalAttempted = 0;
+        let totalCorrect = 0;
+        Object.values(stats.exams || {}).forEach(ex => {
+          totalQuizzes += Number(ex.quizzes) || 0;
+          totalAttempted += Number(ex.attempted) || 0;
+          totalCorrect += Number(ex.correct) || 0;
+        });
 
-    const acc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) + '%' : '—';
-    $('statAcc').textContent = acc;
-    $('statAttempted').textContent = String(totalAttempted);
-    $('statSets').textContent = String(totalQuizzes);
-    $('statStreak').textContent = (Number(stats.streak) || 0) + 'd';
+        const acc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) + '%' : '—';
+        $('statAcc').textContent = acc;
+        $('statAttempted').textContent = String(totalAttempted);
+        $('statSets').textContent = String(totalQuizzes);
+        $('statStreak').textContent = (Number(stats.streak) || 0) + 'd';
 
-    if (stats.lastQuiz && stats.lastQuiz.total > 0) {
-      const lastAcc = Math.round((stats.lastQuiz.score / stats.lastQuiz.total) * 100);
-      $('syncNote').textContent = `Last Quiz (${stats.lastQuiz.exam}): ${stats.lastQuiz.score}/${stats.lastQuiz.total} (${lastAcc}%) · Auto-synced with @Sikshorabot.`;
+        if (stats.lastQuiz && stats.lastQuiz.total > 0) {
+          const lastAcc = Math.round((stats.lastQuiz.score / stats.lastQuiz.total) * 100);
+          $('syncNote').textContent = `Last Quiz (${stats.lastQuiz.exam}): ${stats.lastQuiz.score}/${stats.lastQuiz.total} (${lastAcc}%) · Auto-synced with @Sikshorabot.`;
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (mistakesRes.status === 'fulfilled' && mistakesRes.value && mistakesRes.value.ok) {
+    try {
+      const mData = await mistakesRes.value.json();
+      if (mData && mData.examLabel) {
+        syncedTelegramExamLabel = String(mData.examLabel);
+      }
+      if (mData && Array.isArray(mData.mistakes) && mData.mistakes.length > 0) {
+        mergeTelegramMistakes(mData.mistakes);
+        renderMistakes();
+      }
+    } catch (_) {}
+  }
+
+  if (autoOpenPdf) {
+    // Clean pdf=1 from URL so refreshing does not re-trigger auto print
+    try {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('pdf');
+      window.history.replaceState({}, '', cleanUrl.toString());
+    } catch (_) {}
+
+    $('tabMistakes').click();
+    const mistakes = readJsonStore(MISTAKES_KEY);
+    if (mistakes.length > 0) {
+      $('pdfReadyBar').hidden = false;
+      $('pdfReadyText').textContent = `✅ ${mistakes.length} saved mistake(s) ready! Tap to open or save your PDF.`;
+      $('trackerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      exportMistakesToPdf(true);
+    } else {
+      $('trackerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  } catch (_) {
-    // Keep card visible with default values if network is offline
   }
 }
 
@@ -1190,6 +1264,14 @@ function renderMistakes() {
     masteredBtn.addEventListener('click', () => {
       const updated = readJsonStore(MISTAKES_KEY).filter(m => m.id !== item.id);
       try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(updated)); } catch (_) {}
+      const tgId = getLinkedTelegramId();
+      if (tgId && item.id) {
+        fetch(`${WORKER_API_BASE}/api/mistakes/resolve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tg: tgId, id: item.id })
+        }).catch(() => {});
+      }
       renderMistakes();
     });
 
@@ -1312,9 +1394,12 @@ function escapeHtml(value) {
   }[ch]));
 }
 
+const QR_WEBSITE_SVG = '<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="72" height="72" shape-rendering="crispEdges" role="img" aria-label="QR Code for https://sikshora.in"><rect width="29" height="29" fill="#ffffff"/><path fill="#101b3c" d="M2 2h7v1h-7zM10 2h2v1h-2zM16 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h2v1h-2zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM15 5h3v1h-3zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h1v1h-1zM15 7h2v1h-2zM18 7h1v1h-1zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM12 9h3v1h-3zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h2v1h-2zM11 10h1v1h-1zM13 10h6v1h-6zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM3 11h2v1h-2zM7 11h1v1h-1zM9 11h2v1h-2zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h2v1h-2zM23 11h1v1h-1zM25 11h2v1h-2zM3 12h1v1h-1zM5 12h2v1h-2zM8 12h2v1h-2zM11 12h1v1h-1zM13 12h2v1h-2zM17 12h3v1h-3zM23 12h2v1h-2zM26 12h1v1h-1zM2 13h3v1h-3zM9 13h1v1h-1zM11 13h2v1h-2zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM2 14h1v1h-1zM4 14h2v1h-2zM7 14h2v1h-2zM11 14h1v1h-1zM14 14h2v1h-2zM17 14h1v1h-1zM20 14h1v1h-1zM26 14h1v1h-1zM4 15h2v1h-2zM7 15h1v1h-1zM9 15h3v1h-3zM14 15h1v1h-1zM17 15h2v1h-2zM20 15h2v1h-2zM25 15h2v1h-2zM2 16h2v1h-2zM5 16h2v1h-2zM8 16h3v1h-3zM12 16h1v1h-1zM14 16h4v1h-4zM19 16h1v1h-1zM23 16h2v1h-2zM26 16h1v1h-1zM4 17h4v1h-4zM10 17h1v1h-1zM13 17h2v1h-2zM16 17h8v1h-8zM2 18h2v1h-2zM5 18h1v1h-1zM8 18h4v1h-4zM15 18h2v1h-2zM18 18h5v1h-5zM25 18h1v1h-1zM10 19h3v1h-3zM15 19h2v1h-2zM18 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM2 20h7v1h-7zM10 20h1v1h-1zM13 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM22 21h1v1h-1zM25 21h2v1h-2zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM12 22h4v1h-4zM17 22h6v1h-6zM25 22h2v1h-2zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h2v1h-2zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM10 24h3v1h-3zM14 24h4v1h-4zM21 24h3v1h-3zM25 24h2v1h-2zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h2v1h-2zM2 26h7v1h-7zM10 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg>';
+const QR_TELEGRAM_SVG = '<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="72" height="72" shape-rendering="crispEdges" role="img" aria-label="QR Code for https://t.me/Sikshorabot"><rect width="29" height="29" fill="#ffffff"/><path fill="#101b3c" d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h1v1h-1zM16 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h4v1h-4zM18 3h1v1h-1zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h2v1h-2zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h3v1h-3zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM12 9h1v1h-1zM14 9h2v1h-2zM17 9h1v1h-1zM2 10h1v1h-1zM5 10h7v1h-7zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h2v1h-2zM22 10h1v1h-1zM24 10h3v1h-3zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h1v1h-1zM17 11h1v1h-1zM22 11h4v1h-4zM3 12h16v1h-16zM22 12h2v1h-2zM26 12h1v1h-1zM2 13h1v1h-1zM10 13h3v1h-3zM18 13h2v1h-2zM21 13h1v1h-1zM23 13h4v1h-4zM4 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM26 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM9 15h3v1h-3zM14 15h5v1h-5zM22 15h1v1h-1zM25 15h1v1h-1zM2 16h5v1h-5zM8 16h1v1h-1zM11 16h2v1h-2zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h5v1h-5zM2 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h4v1h-4zM14 17h1v1h-1zM17 17h5v1h-5zM23 17h2v1h-2zM26 17h1v1h-1zM2 18h1v1h-1zM4 18h2v1h-2zM7 18h3v1h-3zM11 18h1v1h-1zM13 18h3v1h-3zM17 18h6v1h-6zM24 18h2v1h-2zM10 19h1v1h-1zM12 19h2v1h-2zM17 19h2v1h-2zM22 19h1v1h-1zM24 19h2v1h-2zM2 20h7v1h-7zM10 20h2v1h-2zM14 20h1v1h-1zM16 20h3v1h-3zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h4v1h-4zM22 21h1v1h-1zM26 21h1v1h-1zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM10 22h5v1h-5zM16 22h7v1h-7zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM10 23h3v1h-3zM14 23h4v1h-4zM19 23h2v1h-2zM25 23h2v1h-2zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM12 24h4v1h-4zM18 24h2v1h-2zM22 24h5v1h-5zM2 25h1v1h-1zM8 25h1v1h-1zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h3v1h-3zM24 25h3v1h-3zM2 26h7v1h-7zM10 26h4v1h-4zM17 26h2v1h-2zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg>';
+
 function buildMistakesPrintHtml(mistakes) {
   const savedCfg = loadSaved();
-  const examName = savedCfg ? examLabel(savedCfg) : 'SIKSHORA Practice';
+  const examName = syncedTelegramExamLabel || (savedCfg ? examLabel(savedCfg) : 'SIKSHORA Practice');
   let logoUrl = 'https://sikshora.in/assets/sikshora-icon.png';
   try {
     if (window.location && /^https?:/i.test(window.location.protocol)) {
@@ -1348,8 +1433,11 @@ function buildMistakesPrintHtml(mistakes) {
     return `
       <article class="card">
         <div class="meta">
-          <span class="qnum">Q${idx + 1}</span>
-          <span class="tag">${escapeHtml(tag)}</span>
+          <div class="meta-left">
+            <span class="qnum">Q${idx + 1}</span>
+            <span class="tag">${escapeHtml(tag)}</span>
+          </div>
+          <a class="card-brand-link" href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">sikshora.in ↗</a>
         </div>
         <div class="question">${escapeHtml(item.question || 'Question unavailable')}</div>
         <div class="answers">
@@ -1376,6 +1464,7 @@ function buildMistakesPrintHtml(mistakes) {
 <style>
   @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
+  a { color: inherit; text-decoration: none; }
   body {
     margin: 0;
     background: #f5f7fc;
@@ -1477,6 +1566,11 @@ function buildMistakesPrintHtml(mistakes) {
     align-items: center;
     gap: 12px;
   }
+  .brand-logo-link {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
   .brand-logo {
     width: 44px;
     height: 44px;
@@ -1506,12 +1600,18 @@ function buildMistakesPrintHtml(mistakes) {
     color: #101b3c;
     letter-spacing: -.4px;
     line-height: 1.15;
+    display: inline-block;
   }
   .brand-sub {
     font-size: 11.5px;
-    color: #315efb;
-    font-weight: 700;
+    color: #5b6782;
+    font-weight: 600;
     margin-top: 3px;
+  }
+  .brand-sub a {
+    color: #2448d8;
+    font-weight: 700;
+    text-decoration: underline;
   }
   .doc-meta {
     text-align: right;
@@ -1519,6 +1619,14 @@ function buildMistakesPrintHtml(mistakes) {
     color: #5b6782;
   }
   .doc-meta strong { color: #101b3c; }
+  .doc-meta-link {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #2448d8;
+    text-decoration: underline;
+  }
   .card {
     border: 1px solid #dfe6f2;
     border-radius: 11px;
@@ -1531,9 +1639,22 @@ function buildMistakesPrintHtml(mistakes) {
   .meta {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
     margin-bottom: 7px;
     flex-wrap: wrap;
+  }
+  .meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-brand-link {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #315efb;
+    opacity: .85;
   }
   .qnum {
     background: #101b3c;
@@ -1581,7 +1702,7 @@ function buildMistakesPrintHtml(mistakes) {
     border-left-color: #159768;
     background: #eefaf4;
   }
-  /* Bottom / Last-Page Website & Telegram Promo Card */
+  /* Bottom / Last-Page Website & Telegram Promo Card with Scannable QR Codes */
   .promo-wrap {
     margin-top: 22px;
     border-radius: 14px;
@@ -1595,11 +1716,11 @@ function buildMistakesPrintHtml(mistakes) {
     display: flex;
     align-items: center;
     gap: 11px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
   .promo-logo {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 9px;
     object-fit: contain;
     background: #ffffff;
@@ -1611,6 +1732,7 @@ function buildMistakesPrintHtml(mistakes) {
     font-weight: 800;
     color: #ffffff;
     line-height: 1.25;
+    display: inline-block;
   }
   .promo-head-sub {
     font-size: 11.5px;
@@ -1624,9 +1746,17 @@ function buildMistakesPrintHtml(mistakes) {
   }
   .promo-card {
     background: rgba(255, 255, 255, 0.11);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 11px;
     padding: 12px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 11px;
+  }
+  .promo-copy {
+    flex: 1;
+    min-width: 0;
   }
   .promo-card h3 {
     margin: 0 0 5px;
@@ -1635,20 +1765,52 @@ function buildMistakesPrintHtml(mistakes) {
     color: #ffffff;
   }
   .promo-card p {
-    margin: 0 0 8px;
-    font-size: 11.5px;
-    line-height: 1.5;
+    margin: 0 0 9px;
+    font-size: 11px;
+    line-height: 1.48;
     color: #e3ecff;
+  }
+  .promo-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .promo-link {
     display: inline-block;
     background: #ffffff;
     color: #101b3c;
     text-decoration: none;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
     padding: 4px 10px;
     border-radius: 99px;
+  }
+  .promo-link.alt {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 9px;
+    padding: 5px;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+  .qr-svg {
+    display: block;
+    width: 68px;
+    height: 68px;
+  }
+  .qr-cap {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #101b3c;
+    margin-top: 3px;
+    letter-spacing: .2px;
   }
   .doc-foot {
     margin-top: 14px;
@@ -1660,10 +1822,10 @@ function buildMistakesPrintHtml(mistakes) {
   }
   .doc-foot a {
     color: #2448d8;
-    text-decoration: none;
+    text-decoration: underline;
     font-weight: 700;
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .promo-grid { grid-template-columns: 1fr; }
     .doc-meta { text-align: left; }
   }
@@ -1706,16 +1868,23 @@ function buildMistakesPrintHtml(mistakes) {
   <main class="sheet">
     <header class="doc-head">
       <div class="brand-lockup">
-        <img class="brand-logo" src="${safeLogoUrl}" alt="SIKSHORA Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-        <div class="brand-fallback" aria-hidden="true">S</div>
+        <a class="brand-logo-link" href="https://sikshora.in" target="_blank" rel="noopener">
+          <img class="brand-logo" src="${safeLogoUrl}" alt="SIKSHORA Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="brand-fallback" aria-hidden="true">S</div>
+        </a>
         <div>
-          <div class="brand-title">SIKSHORA · Mistake Notebook</div>
-          <div class="brand-sub">Learn. Practice. Progress. · sikshora.in · @Sikshorabot</div>
+          <a class="brand-title" href="https://sikshora.in" target="_blank" rel="noopener">SIKSHORA · Mistake Notebook</a>
+          <div class="brand-sub">
+            Learn. Practice. Progress. ·
+            <a href="https://sikshora.in" target="_blank" rel="noopener">sikshora.in</a> ·
+            <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">@Sikshorabot</a>
+          </div>
         </div>
       </div>
       <div class="doc-meta">
         <div><strong>Target:</strong> ${escapeHtml(examName)}</div>
         <div><strong>Saved Mistakes:</strong> ${mistakes.length} · <strong>Date:</strong> ${escapeHtml(dateLabel)}</div>
+        <a class="doc-meta-link" href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">Open Practice Dashboard ↗</a>
       </div>
     </header>
 
@@ -1723,28 +1892,49 @@ function buildMistakesPrintHtml(mistakes) {
 
     <section class="promo-wrap">
       <div class="promo-head">
-        <img class="promo-logo" src="${safeLogoUrl}" alt="SIKSHORA" onerror="this.style.display='none';">
+        <a href="https://sikshora.in" target="_blank" rel="noopener" style="display:inline-flex;flex-shrink:0">
+          <img class="promo-logo" src="${safeLogoUrl}" alt="SIKSHORA" onerror="this.style.display='none';">
+        </a>
         <div>
-          <div class="promo-head-title">Apni Preparation ko Next Level par Le Jayein — SIKSHORA ke Saath!</div>
+          <a class="promo-head-title" href="https://sikshora.in" target="_blank" rel="noopener">Apni Preparation ko Next Level par Le Jayein — SIKSHORA ke Saath!</a>
           <div class="promo-head-sub">Class 10th &amp; 12th Boards (CBSE, State Board, ICSE) + 70+ Govt Exams (SSC, Railway, Banking, Police, State PSC, UPSC, Teaching &amp; Defence)</div>
         </div>
       </div>
       <div class="promo-grid">
         <div class="promo-card">
-          <h3>🌐 SIKSHORA Website</h3>
-          <p>Syllabus-matched full practice sets, real exam timer, English / हिन्दी / Bilingual questions, PYQ &amp; VVI badges, aur Mistake Notebook PDF export — bilkul free daily practice ke saath.</p>
-          <a class="promo-link" href="https://sikshora.in" target="_blank" rel="noopener">Visit: sikshora.in →</a>
+          <div class="promo-copy">
+            <h3><a href="https://sikshora.in" target="_blank" rel="noopener">🌐 SIKSHORA Website</a></h3>
+            <p>Syllabus-matched full practice sets, exam timer, English / हिन्दी / Bilingual mode, PYQ &amp; VVI badges, aur Mistake Notebook PDF export.</p>
+            <div class="promo-links">
+              <a class="promo-link" href="https://sikshora.in" target="_blank" rel="noopener">sikshora.in →</a>
+              <a class="promo-link alt" href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">Start Test</a>
+            </div>
+          </div>
+          <a class="qr-box" href="https://sikshora.in" target="_blank" rel="noopener" title="Scan or click to open sikshora.in">
+            ${QR_WEBSITE_SVG}
+            <span class="qr-cap">SCAN WEBSITE</span>
+          </a>
         </div>
         <div class="promo-card">
-          <h3>✈️ SIKSHORA Telegram Bot</h3>
-          <p>Seedha Telegram par roz ke Quick 10 &amp; Full quizzes, instant explanations, shortcut tricks, daily streak tracking, smart reminders aur website ke saath auto-synced scorecard.</p>
-          <a class="promo-link" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">Join: @Sikshorabot →</a>
+          <div class="promo-copy">
+            <h3><a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">✈️ SIKSHORA Telegram Bot</a></h3>
+            <p>Daily Quick 10 &amp; Full quizzes, instant explanations, shortcut tricks, streak tracker, smart reminders aur website ke saath auto-synced scorecard.</p>
+            <div class="promo-links">
+              <a class="promo-link" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">@Sikshorabot →</a>
+            </div>
+          </div>
+          <a class="qr-box" href="https://t.me/Sikshorabot" target="_blank" rel="noopener" title="Scan or click to open @Sikshorabot">
+            ${QR_TELEGRAM_SVG}
+            <span class="qr-cap">SCAN TELEGRAM</span>
+          </a>
         </div>
       </div>
     </section>
 
     <footer class="doc-foot">
-      Generated from <strong>SIKSHORA Mistake Notebook</strong> · Website: <a href="https://sikshora.in" target="_blank" rel="noopener">sikshora.in</a> · Telegram Bot: <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">@Sikshorabot</a>
+      Generated from <a href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">SIKSHORA Mistake Notebook</a> ·
+      Website: <a href="https://sikshora.in" target="_blank" rel="noopener">https://sikshora.in</a> ·
+      Telegram Bot: <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">https://t.me/Sikshorabot</a>
     </footer>
   </main>
 
@@ -1775,10 +1965,10 @@ function buildMistakesPrintHtml(mistakes) {
 </html>`;
 }
 
-function exportMistakesToPdf() {
+function exportMistakesToPdf(autoTriggered = false) {
   const mistakes = readJsonStore(MISTAKES_KEY);
   if (!mistakes.length) {
-    alert('Your Mistake Notebook is empty right now.');
+    if (!autoTriggered) alert('Your Mistake Notebook is empty right now.');
     return;
   }
 
@@ -1792,7 +1982,13 @@ function exportMistakesToPdf() {
     return;
   }
 
-  // Fallback if browser blocks popups: print via hidden iframe
+  // If browser blocked automatic popup from Telegram link, keep the ready banner visible for 1-tap export
+  if (autoTriggered) {
+    $('pdfReadyBar').hidden = false;
+    return;
+  }
+
+  // Manual tap fallback if browser blocks popups: print via hidden iframe
   const oldFrame = document.getElementById('sikshoraPrintFrame');
   if (oldFrame) oldFrame.remove();
   const iframe = document.createElement('iframe');
@@ -1810,7 +2006,8 @@ function exportMistakesToPdf() {
   doc.close();
 }
 
-$('downloadMistakesPdfBtn').addEventListener('click', exportMistakesToPdf);
+$('downloadMistakesPdfBtn').addEventListener('click', () => exportMistakesToPdf(false));
+$('pdfReadyBtn').addEventListener('click', () => exportMistakesToPdf(false));
 
 $('clearMistakesBtn').addEventListener('click', () => {
   if (confirm('Clear all saved mistakes on this device?')) {
