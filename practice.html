@@ -363,6 +363,17 @@ a{text-decoration:none}
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+  <div class="modal">
+    <h3 id="exitModalTitle">Leave this quiz?</h3>
+    <p id="exitModalMessage"></p>
+    <div class="modal-actions">
+      <button class="btn primary" id="cancelExit" type="button">Continue Test</button>
+      <button class="btn danger" id="confirmExit" type="button">Yes, Leave Test</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
@@ -513,6 +524,8 @@ let timerInterval = null;
 let startedAt = 0;
 let finished = false;
 let submitting = false;
+let isPremiumUser = false;
+let allowUnload = false;
 let latestScoreSummary = null;
 
 const $ = id => document.getElementById(id);
@@ -594,15 +607,79 @@ function markFreeDailyWebTestUsed() {
   writeStore(dailyLimitKey(), "1");
 }
 
+function isQuizActive() {
+  return !finished && quizQuestions.length > 0 && !$("quizScreen").classList.contains("hidden");
+}
+
+async function checkTelegramPremium(tgId) {
+  if (!tgId) return false;
+  try {
+    const res = await fetch(`${API_BASE}/api/stats?tg=${encodeURIComponent(tgId)}`, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data && data.premium);
+  } catch (_) {
+    return false;
+  }
+}
+
 function goBack() {
+  allowUnload = true;
   const tgId = getLinkedTelegramId(new URLSearchParams(window.location.search));
   const target = new URL("dashboard.html", window.location.href);
   if (tgId) target.searchParams.set("tg", tgId);
   window.location.href = target.toString();
 }
 
-$("backBtn").addEventListener("click", goBack);
+function openExitModal() {
+  if (isPremiumUser) {
+    $("exitModalTitle").textContent = "Close current quiz?";
+    $("exitModalMessage").textContent =
+      "Kya aap sach mein yeh quiz close karna chahte hain? Current attempt ka progress save nahi hoga. (Premium member hone ke karan aap jab chahein naya test start kar sakte hain.)";
+    $("confirmExit").textContent = "Yes, Close Quiz";
+  } else {
+    $("exitModalTitle").textContent = "⚠️ Leave Quiz? (Daily Limit Warning)";
+    $("exitModalMessage").textContent =
+      "Agar aap abhi quiz chhod kar Dashboard par gaye, toh aaj ka 1 free website test khatam maana jayega aur aaj dobara free test nahi milega. Kya aap sach mein bahar nikalna chahte hain?";
+    $("confirmExit").textContent = "Yes, Leave Test";
+  }
+  $("exitModal").classList.remove("hidden");
+}
+
+$("backBtn").addEventListener("click", () => {
+  if (isQuizActive()) {
+    openExitModal();
+  } else {
+    goBack();
+  }
+});
 $("resultBackBtn").addEventListener("click", goBack);
+$("cancelExit").addEventListener("click", () => $("exitModal").classList.add("hidden"));
+$("confirmExit").addEventListener("click", () => {
+  $("exitModal").classList.add("hidden");
+  clearInterval(timerInterval);
+  if (!isPremiumUser) {
+    markFreeDailyWebTestUsed();
+  }
+  goBack();
+});
+
+window.addEventListener("beforeunload", e => {
+  if (!allowUnload && isQuizActive()) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  if (!allowUnload && !isPremiumUser && isQuizActive()) {
+    markFreeDailyWebTestUsed();
+  }
+});
 
 // Theme sync
 const themeToggle = $("themeToggle");
@@ -686,6 +763,9 @@ async function loadQuestions(exam, subject, language, count, tgId) {
   }
 
   const payload = await response.json();
+  if (typeof payload.isPremium === "boolean") {
+    isPremiumUser = payload.isPremium;
+  }
   let list = normalizeQuestions(payload);
 
   // Enforce strict isolation between Class 10, Class 12, and Competitive Govt Exams
@@ -756,8 +836,13 @@ async function init() {
   const subjectLabel = formatSubjectName(subject, exam);
   $("examBadge").textContent = `${examDisplay} · ${subjectLabel} · ${languageLabel}`;
 
-  // Enforce 1 free website practice session per day; suggest Telegram afterwards
-  if (hasUsedFreeDailyWebTest()) {
+  // Check Premium membership for linked Telegram IDs before enforcing daily limit
+  if (tgId) {
+    isPremiumUser = await checkTelegramPremium(tgId);
+  }
+
+  // Enforce 1 free website practice session per day for Free users; Premium gets unlimited
+  if (!isPremiumUser && hasUsedFreeDailyWebTest()) {
     showDailyLimitTelegramScreen();
     return;
   }
@@ -996,8 +1081,10 @@ async function finishQuiz(auto = false) {
     const report = await response.json();
     finished = true;
 
-    // Mark today's 1 free website session as completed
-    markFreeDailyWebTestUsed();
+    // Mark today's 1 free website session as completed for Free users
+    if (!isPremiumUser) {
+      markFreeDailyWebTestUsed();
+    }
 
     const total = Number(report.total || quizQuestions.length);
     const correct = Number(report.correct || 0);
@@ -1192,7 +1279,11 @@ $("shareScoreBtn").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", e => {
-  if ($("quizScreen").classList.contains("hidden") || $("submitModal").classList.contains("hidden") === false) return;
+  if (
+    $("quizScreen").classList.contains("hidden") ||
+    $("submitModal").classList.contains("hidden") === false ||
+    $("exitModal").classList.contains("hidden") === false
+  ) return;
   if (["1", "2", "3", "4"].includes(e.key)) {
     const idx = Number(e.key) - 1;
     if (quizQuestions[currentIndex]?.options?.[idx] !== undefined) {
