@@ -328,6 +328,7 @@ button.secondary:hover{border-color:var(--blue);color:var(--blue)}
 }
 .mini-btn.green:hover{opacity:.88}
 .toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-select{width:auto;min-width:130px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 .mini-btn.blue{
   background:var(--blue);
   border-color:var(--blue);
@@ -579,7 +580,7 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
           </select>
         </div>
 
-        <div class="field full">
+        <div class="field">
           <label for="count">Number of questions</label>
           <select id="count">
             <option value="10">10 Questions (Quick Set)</option>
@@ -588,7 +589,16 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
             <option value="40" selected>40 Questions (Full Set)</option>
             <option value="50">50 Questions</option>
           </select>
-          <p class="hint">In Mixed Practice, questions are pulled only from your chosen exam's syllabus subjects.</p>
+          <p class="hint">Mixed sets pull only from your exam's syllabus.</p>
+        </div>
+
+        <div class="field">
+          <label for="negMarking">Negative marking mode</label>
+          <select id="negMarking">
+            <option value="on" selected>ON · Real Exam Pattern</option>
+            <option value="off">OFF · Practice Mode (No Penalty)</option>
+          </select>
+          <p class="hint" id="negHint">Real exam marking scheme applies automatically.</p>
         </div>
       </div>
 
@@ -625,6 +635,9 @@ footer{background:#0d1733;color:#dce4ff;padding:24px 0;font-size:13px}
       <div class="mistake-toolbar" id="mistakeToolbar" hidden>
         <span id="mistakeCountNote">Wrong answers from your website tests are saved here automatically.</span>
         <div class="toolbar-actions">
+          <select class="mini-select" id="mistakeSubjectFilter" aria-label="Filter mistakes by subject">
+            <option value="ALL">All Subjects</option>
+          </select>
           <button class="mini-btn blue" id="downloadMistakesPdfBtn" type="button">📄 Download PDF</button>
           <button class="mini-btn" id="clearMistakesBtn" type="button">Clear All</button>
         </div>
@@ -992,6 +1005,7 @@ function updateSubjectOptions(examCode, selectedSubject, langOverride) {
   const name = flatExamLabels[examCode] || examCode;
   const hindiHiddenNote = (lang === 'en' && fullList.includes('HINDI')) ? ' · Hindi hidden in English mode' : '';
   $('syllabusHint').textContent = `${name}: ${allowed.length} syllabus subjects (${allowed.map(c => getSubjectLabel(c, examCode)).join(', ')})${hindiHiddenNote}.`;
+  updateNegMarkingHint(examCode);
 }
 
 function fillExams(category, selected, preferredSubject, langOverride) {
@@ -1011,13 +1025,56 @@ function fillExams(category, selected, preferredSubject, langOverride) {
   updateSubjectOptions($('exam').value, preferredSubject || 'MIXED', langOverride);
 }
 
+function getExamMarkingScheme(examCode) {
+  const code = String(examCode || '').trim().toUpperCase();
+  if (code.startsWith('CLASS10') || code.startsWith('CLASS12')) return { correct: 1, wrong: 0, hasNegative: false, label: '+1 / 0 (No Negative)' };
+  if (['CHSL', 'CGL', 'CPO', 'SELECTION', 'JE', 'JHT'].includes(code)) return { correct: 2, wrong: 0.5, hasNegative: true, label: '+2 / -0.50' };
+  if (code === 'GD') return { correct: 2, wrong: 0.25, hasNegative: true, label: '+2 / -0.25' };
+  if (code === 'STENO') return { correct: 1, wrong: 0.25, hasNegative: true, label: '+1 / -0.25' };
+  if (code === 'MTS') return { correct: 3, wrong: 1, hasNegative: true, label: '+3 / -1.00' };
+  if (code.startsWith('RRB_') || code.startsWith('RPF_')) return { correct: 1, wrong: 0.33, hasNegative: true, label: '+1 / -0.33' };
+  if (code.startsWith('IBPS_') || code.startsWith('SBI_') || code.startsWith('RBI_') || code.startsWith('LIC_') || code.startsWith('NIACL_') || code === 'NABARD_A' || code === 'SEBI_A') {
+    return { correct: 1, wrong: 0.25, hasNegative: true, label: '+1 / -0.25' };
+  }
+  if (code.startsWith('UPSC_')) return { correct: 2, wrong: 0.66, hasNegative: true, label: '+2 / -0.66' };
+  if (code === 'MPPSC') return { correct: 2, wrong: 0, hasNegative: false, label: '+2 / 0 (No Negative)' };
+  if (['BPSC', 'UPPSC', 'RPSC', 'JPSC', 'UKPSC', 'HPSC', 'MPSC', 'WBPSC', 'OPSC', 'CGPSC', 'GPSC', 'APPSC', 'TSPSC', 'KPSC', 'TNPSC', 'KERALA_PSC', 'APSC'].includes(code)) {
+    return { correct: 1, wrong: 0.33, hasNegative: true, label: '+1 / -0.33' };
+  }
+  if (code === 'UP_POLICE') return { correct: 2, wrong: 0.5, hasNegative: true, label: '+2 / -0.50' };
+  if (['DELHI_POLICE', 'RAJ_POLICE', 'HARYANA_POLICE', 'MAHA_POLICE'].includes(code)) return { correct: 1, wrong: 0.25, hasNegative: true, label: '+1 / -0.25' };
+  if (['BIHAR_POLICE', 'MP_POLICE', 'CTET', 'BTET', 'STET', 'UPTET', 'COAST_GUARD'].includes(code)) {
+    return { correct: 1, wrong: 0, hasNegative: false, label: '+1 / 0 (No Negative)' };
+  }
+  if (['KVS', 'NVS', 'DSSSB', 'NAVY'].includes(code)) return { correct: 1, wrong: 0.25, hasNegative: true, label: '+1 / -0.25' };
+  if (code === 'AGNIVEER') return { correct: 2, wrong: 0.5, hasNegative: true, label: '+2 / -0.50' };
+  if (code === 'AFCAT') return { correct: 3, wrong: 1, hasNegative: true, label: '+3 / -1.00' };
+  return { correct: 1, wrong: 0.25, hasNegative: true, label: '+1 / -0.25' };
+}
+
+function updateNegMarkingHint(examCode) {
+  const scheme = getExamMarkingScheme(examCode);
+  const name = flatExamLabels[examCode] || examCode;
+  const negEl = $('negMarking');
+  const hintEl = $('negHint');
+  if (!negEl || !hintEl) return;
+  if (!scheme.hasNegative) {
+    hintEl.textContent = `${name}: No negative marking in official exam (${scheme.label}).`;
+  } else if (negEl.value === 'off') {
+    hintEl.textContent = `Practice Mode: No penalty for wrong answers (Official pattern is ${scheme.label}).`;
+  } else {
+    hintEl.textContent = `${name} Real Exam Pattern: +${scheme.correct} correct, -${scheme.wrong} wrong.`;
+  }
+}
+
 function current() {
   return {
     category: normaliseCategory($('category').value),
     exam: $('exam').value,
     subject: normaliseSubject($('subject').value),
     language: normaliseLanguage($('language').value),
-    count: Number($('count').value)
+    count: Number($('count').value),
+    negativeMarking: $('negMarking').value !== 'off'
   };
 }
 
@@ -1028,7 +1085,11 @@ function examLabel(settings) {
 function formatSummary(settings) {
   const cat = normaliseCategory(settings.category);
   const subLabel = getSubjectLabel(settings.subject, settings.exam);
-  return `${categoryLabels[cat] || cat} · ${examLabel(settings)} · ${subLabel} · ${languageLabels[settings.language] || settings.language} · ${settings.count} questions`;
+  const scheme = getExamMarkingScheme(settings.exam);
+  const negText = (settings.negativeMarking !== false && scheme.hasNegative)
+    ? `Neg. Marking (${scheme.label})`
+    : 'No Negative Marking';
+  return `${categoryLabels[cat] || cat} · ${examLabel(settings)} · ${subLabel} · ${languageLabels[settings.language] || settings.language} · ${settings.count} Qs · ${negText}`;
 }
 
 function updateSummary() {
@@ -1049,7 +1110,8 @@ function loadSaved() {
     const subject = (rawSub === 'MIXED' || allowed.includes(rawSub)) ? rawSub : 'MIXED';
     const count = [10, 20, 25, 40, 50].includes(Number(saved.count))
       ? Number(saved.count) : 40;
-    return { category, exam, subject, language, count };
+    const negativeMarking = saved.negativeMarking !== false;
+    return { category, exam, subject, language, count, negativeMarking };
   } catch (error) {
     return null;
   }
@@ -1064,6 +1126,8 @@ function applySettings(settings) {
   fillExams(cat, settings.exam, settings.subject, lang);
   $('count').value = [10, 20, 25, 40, 50].includes(Number(settings.count))
     ? String(settings.count) : '40';
+  $('negMarking').value = settings.negativeMarking === false ? 'off' : 'on';
+  updateNegMarkingHint(settings.exam);
   updateSummary();
 }
 
@@ -1229,20 +1293,57 @@ function formatShortDate(iso) {
   }
 }
 
+function getFilteredMistakes() {
+  const all = readJsonStore(MISTAKES_KEY);
+  const filterEl = $('mistakeSubjectFilter');
+  const chosen = filterEl ? filterEl.value : 'ALL';
+  if (!chosen || chosen === 'ALL') return { all, filtered: all, subjectFilter: 'ALL' };
+  const filtered = all.filter(item => String(item.subject || 'General').trim() === chosen);
+  return { all, filtered, subjectFilter: chosen };
+}
+
+function populateMistakeSubjectFilter(allMistakes) {
+  const filterEl = $('mistakeSubjectFilter');
+  if (!filterEl) return;
+  const prev = filterEl.value || 'ALL';
+  const subjects = [...new Set(allMistakes.map(m => String(m.subject || 'General').trim()))].sort();
+  filterEl.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = 'ALL';
+  allOpt.textContent = `All Subjects (${allMistakes.length})`;
+  filterEl.appendChild(allOpt);
+  subjects.forEach(sub => {
+    const cnt = allMistakes.filter(m => String(m.subject || 'General').trim() === sub).length;
+    const opt = document.createElement('option');
+    opt.value = sub;
+    opt.textContent = `${sub} (${cnt})`;
+    filterEl.appendChild(opt);
+  });
+  filterEl.value = subjects.includes(prev) ? prev : 'ALL';
+}
+
 function renderMistakes() {
-  const mistakes = readJsonStore(MISTAKES_KEY);
-  $('tabMistakes').textContent = `📘 Mistake Notebook (${mistakes.length})`;
+  const allMistakes = readJsonStore(MISTAKES_KEY);
+  $('tabMistakes').textContent = `📘 Mistake Notebook (${allMistakes.length})`;
+  populateMistakeSubjectFilter(allMistakes);
+  const { filtered: mistakes, subjectFilter } = getFilteredMistakes();
   const listEl = $('mistakeList');
   listEl.innerHTML = '';
 
-  if (!mistakes.length) {
+  if (!allMistakes.length) {
     $('mistakeToolbar').hidden = true;
     $('mistakeEmpty').hidden = false;
     return;
   }
 
   $('mistakeToolbar').hidden = false;
-  $('mistakeEmpty').hidden = true;
+  $('mistakeEmpty').hidden = false;
+  if (mistakes.length) {
+    $('mistakeEmpty').hidden = true;
+  }
+  $('downloadMistakesPdfBtn').textContent = subjectFilter !== 'ALL'
+    ? `📄 Download ${subjectFilter} PDF (${mistakes.length})`
+    : `📄 Download PDF (${mistakes.length})`;
 
   mistakes.forEach((item, index) => {
     const card = document.createElement('article');
@@ -1397,9 +1498,10 @@ function escapeHtml(value) {
 const QR_WEBSITE_SVG = '<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="72" height="72" shape-rendering="crispEdges" role="img" aria-label="QR Code for https://sikshora.in"><rect width="29" height="29" fill="#ffffff"/><path fill="#101b3c" d="M2 2h7v1h-7zM10 2h2v1h-2zM16 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h2v1h-2zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM15 5h3v1h-3zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h1v1h-1zM15 7h2v1h-2zM18 7h1v1h-1zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM12 9h3v1h-3zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h2v1h-2zM11 10h1v1h-1zM13 10h6v1h-6zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM3 11h2v1h-2zM7 11h1v1h-1zM9 11h2v1h-2zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h2v1h-2zM23 11h1v1h-1zM25 11h2v1h-2zM3 12h1v1h-1zM5 12h2v1h-2zM8 12h2v1h-2zM11 12h1v1h-1zM13 12h2v1h-2zM17 12h3v1h-3zM23 12h2v1h-2zM26 12h1v1h-1zM2 13h3v1h-3zM9 13h1v1h-1zM11 13h2v1h-2zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM2 14h1v1h-1zM4 14h2v1h-2zM7 14h2v1h-2zM11 14h1v1h-1zM14 14h2v1h-2zM17 14h1v1h-1zM20 14h1v1h-1zM26 14h1v1h-1zM4 15h2v1h-2zM7 15h1v1h-1zM9 15h3v1h-3zM14 15h1v1h-1zM17 15h2v1h-2zM20 15h2v1h-2zM25 15h2v1h-2zM2 16h2v1h-2zM5 16h2v1h-2zM8 16h3v1h-3zM12 16h1v1h-1zM14 16h4v1h-4zM19 16h1v1h-1zM23 16h2v1h-2zM26 16h1v1h-1zM4 17h4v1h-4zM10 17h1v1h-1zM13 17h2v1h-2zM16 17h8v1h-8zM2 18h2v1h-2zM5 18h1v1h-1zM8 18h4v1h-4zM15 18h2v1h-2zM18 18h5v1h-5zM25 18h1v1h-1zM10 19h3v1h-3zM15 19h2v1h-2zM18 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM2 20h7v1h-7zM10 20h1v1h-1zM13 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM22 21h1v1h-1zM25 21h2v1h-2zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM12 22h4v1h-4zM17 22h6v1h-6zM25 22h2v1h-2zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h2v1h-2zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM10 24h3v1h-3zM14 24h4v1h-4zM21 24h3v1h-3zM25 24h2v1h-2zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h2v1h-2zM2 26h7v1h-7zM10 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg>';
 const QR_TELEGRAM_SVG = '<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="72" height="72" shape-rendering="crispEdges" role="img" aria-label="QR Code for https://t.me/Sikshorabot"><rect width="29" height="29" fill="#ffffff"/><path fill="#101b3c" d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h1v1h-1zM16 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h4v1h-4zM18 3h1v1h-1zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h2v1h-2zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h3v1h-3zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM12 9h1v1h-1zM14 9h2v1h-2zM17 9h1v1h-1zM2 10h1v1h-1zM5 10h7v1h-7zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h2v1h-2zM22 10h1v1h-1zM24 10h3v1h-3zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h1v1h-1zM17 11h1v1h-1zM22 11h4v1h-4zM3 12h16v1h-16zM22 12h2v1h-2zM26 12h1v1h-1zM2 13h1v1h-1zM10 13h3v1h-3zM18 13h2v1h-2zM21 13h1v1h-1zM23 13h4v1h-4zM4 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM26 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM9 15h3v1h-3zM14 15h5v1h-5zM22 15h1v1h-1zM25 15h1v1h-1zM2 16h5v1h-5zM8 16h1v1h-1zM11 16h2v1h-2zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h5v1h-5zM2 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h4v1h-4zM14 17h1v1h-1zM17 17h5v1h-5zM23 17h2v1h-2zM26 17h1v1h-1zM2 18h1v1h-1zM4 18h2v1h-2zM7 18h3v1h-3zM11 18h1v1h-1zM13 18h3v1h-3zM17 18h6v1h-6zM24 18h2v1h-2zM10 19h1v1h-1zM12 19h2v1h-2zM17 19h2v1h-2zM22 19h1v1h-1zM24 19h2v1h-2zM2 20h7v1h-7zM10 20h2v1h-2zM14 20h1v1h-1zM16 20h3v1h-3zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h4v1h-4zM22 21h1v1h-1zM26 21h1v1h-1zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM10 22h5v1h-5zM16 22h7v1h-7zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM10 23h3v1h-3zM14 23h4v1h-4zM19 23h2v1h-2zM25 23h2v1h-2zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM12 24h4v1h-4zM18 24h2v1h-2zM22 24h5v1h-5zM2 25h1v1h-1zM8 25h1v1h-1zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h3v1h-3zM24 25h3v1h-3zM2 26h7v1h-7zM10 26h4v1h-4zM17 26h2v1h-2zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg>';
 
-function buildMistakesPrintHtml(mistakes) {
+function buildMistakesPrintHtml(mistakes, subjectFilter = 'ALL') {
   const savedCfg = loadSaved();
-  const examName = syncedTelegramExamLabel || (savedCfg ? examLabel(savedCfg) : 'SIKSHORA Practice');
+  const baseExam = syncedTelegramExamLabel || (savedCfg ? examLabel(savedCfg) : 'SIKSHORA Practice');
+  const examName = (subjectFilter && subjectFilter !== 'ALL') ? `${baseExam} · ${subjectFilter}` : baseExam;
   let logoUrl = 'https://sikshora.in/assets/sikshora-icon.png';
   try {
     if (window.location && /^https?:/i.test(window.location.protocol)) {
@@ -1966,13 +2068,13 @@ function buildMistakesPrintHtml(mistakes) {
 }
 
 function exportMistakesToPdf(autoTriggered = false) {
-  const mistakes = readJsonStore(MISTAKES_KEY);
+  const { filtered: mistakes, subjectFilter } = getFilteredMistakes();
   if (!mistakes.length) {
-    if (!autoTriggered) alert('Your Mistake Notebook is empty right now.');
+    if (!autoTriggered) alert('Your Mistake Notebook is empty for this filter.');
     return;
   }
 
-  const html = buildMistakesPrintHtml(mistakes);
+  const html = buildMistakesPrintHtml(mistakes, subjectFilter);
   const printWin = window.open('', '_blank');
 
   if (printWin) {
@@ -2006,6 +2108,7 @@ function exportMistakesToPdf(autoTriggered = false) {
   doc.close();
 }
 
+$('mistakeSubjectFilter').addEventListener('change', renderMistakes);
 $('downloadMistakesPdfBtn').addEventListener('click', () => exportMistakesToPdf(false));
 $('pdfReadyBtn').addEventListener('click', () => exportMistakesToPdf(false));
 
@@ -2055,6 +2158,7 @@ function beginPractice(settings) {
     questionCount,
     language,
     languageLabel: languageLabels[language] || language,
+    negativeMarking: settings.negativeMarking !== false,
     tg: tgId || '',
     updatedAt: new Date().toISOString()
   };
@@ -2065,7 +2169,8 @@ function beginPractice(settings) {
       exam: session.exam,
       subject: session.subject,
       language: session.language,
-      count: session.count
+      count: session.count,
+      negativeMarking: session.negativeMarking
     }));
     writeStorage(SESSION_KEY, JSON.stringify(session));
     writeStorage('ssc_exam', session.exam);
@@ -2086,6 +2191,7 @@ function beginPractice(settings) {
   target.searchParams.set('subject', session.subject);
   target.searchParams.set('language', session.language);
   target.searchParams.set('count', String(session.count));
+  target.searchParams.set('neg', session.negativeMarking ? '1' : '0');
   if (tgId) target.searchParams.set('tg', tgId);
   window.location.href = target.toString();
   return true;
@@ -2108,6 +2214,11 @@ $('language').addEventListener('change', () => {
 
 ['subject', 'count'].forEach(id => {
   $(id).addEventListener('change', updateSummary);
+});
+
+$('negMarking').addEventListener('change', () => {
+  updateNegMarkingHint($('exam').value);
+  updateSummary();
 });
 
 $('saveBtn').addEventListener('click', () => {
