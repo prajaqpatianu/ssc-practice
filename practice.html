@@ -197,7 +197,67 @@ a{text-decoration:none}
 .review-list{padding:20px}
 .review-list h2{font-size:17px;margin:0 0 15px;color:var(--navy)}
 .review-item{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0}
-.review-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.marking-chip{
+  margin-top:8px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px;
+  border-radius:99px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+}
+.marking-chip.neg-on{background:var(--amberbg);border-color:rgba(212,139,24,.35);color:var(--amber)}
+.net-marks-banner{
+  margin:14px auto 0;
+  max-width:460px;
+  padding:11px 15px;
+  border-radius:12px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  font-size:13px;
+  color:var(--ink);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.net-marks-banner strong{color:var(--navy)}
+.net-marks-loss{color:var(--red);font-weight:700}
+.result-top-pdf{margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.review-badges{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.review-badges-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report-btn{
+  border:1px solid var(--line);
+  background:var(--soft);
+  color:var(--muted);
+  padding:4px 10px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.15s;
+}
+.report-btn:hover{border-color:var(--red);color:var(--red);background:var(--redbg)}
+.report-btn.reported{background:var(--greenbg);border-color:transparent;color:var(--green);cursor:default}
+.report-reasons{display:grid;gap:8px;margin:14px 0}
+.reason-btn{
+  width:100%;
+  text-align:left;
+  border:1px solid var(--line);
+  background:var(--soft);
+  color:var(--ink);
+  padding:11px 13px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:650;
+  transition:.15s;
+}
+.reason-btn:hover{border-color:var(--blue);background:var(--blue2);color:var(--blue)}
 .review-q{font-weight:700;line-height:1.55;margin-bottom:9px;white-space:pre-wrap}
 .answer-line{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
 .correct{color:var(--green)}
@@ -292,6 +352,7 @@ a{text-decoration:none}
         <section class="panel side-panel">
           <div class="timer-head"><span>TIME LEFT</span><span id="timerState">Running</span></div>
           <div class="timer" id="timer">--:--</div>
+          <div class="marking-chip" id="markingChip">⚖️ Marking</div>
         </section>
         <section class="panel side-panel palette-panel">
           <div class="side-title">Question Palette</div>
@@ -315,7 +376,11 @@ a{text-decoration:none}
       <h1 id="resultTitle">Your Result</h1>
       <div class="score" id="finalScore">0/0</div>
       <div class="accuracy" id="finalAccuracy">Accuracy 0%</div>
+      <div class="net-marks-banner hidden" id="netMarksBanner"></div>
       <div class="sync-pill hidden" id="syncStatusPill">☁️ Synced with @Sikshorabot</div>
+      <div class="result-top-pdf hidden" id="testPdfWrap">
+        <button class="btn primary" id="downloadTestMistakesPdfBtn" type="button">📄 Download This Test's Mistakes PDF</button>
+      </div>
       <div class="stats">
         <div class="stat"><strong id="correctCount">0</strong><small>Correct</small></div>
         <div class="stat"><strong id="wrongCount">0</strong><small>Wrong</small></div>
@@ -342,6 +407,7 @@ a{text-decoration:none}
       <div id="reviewAnswers"></div>
       <div class="result-actions">
         <button class="btn" id="resultBackBtn" type="button">← Back to Dashboard</button>
+        <button class="btn primary hidden" id="downloadTestMistakesPdfBtn2" type="button">📄 This Test's Mistakes PDF</button>
         <button class="btn soft" id="shareScoreBtn" type="button">📤 Share Score</button>
         <a class="btn primary" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">✈️ Continue on Telegram</a>
       </div>
@@ -374,12 +440,30 @@ a{text-decoration:none}
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+  <div class="modal">
+    <h3 id="reportModalTitle">🚩 Report Question Error</h3>
+    <p id="reportModalSub">Select what seems wrong with this question. Our team will review and fix it.</p>
+    <div class="report-reasons" id="reportReasons">
+      <button class="reason-btn" type="button" data-reason="wrong_answer">❌ Wrong Answer Key</button>
+      <button class="reason-btn" type="button" data-reason="typo">✏️ Question / Option Typo</button>
+      <button class="reason-btn" type="button" data-reason="hindi_issue">🇮🇳 Hindi Translation Issue</button>
+      <button class="reason-btn" type="button" data-reason="wrong_exam">📚 Out of Syllabus / Wrong Exam</button>
+      <button class="reason-btn" type="button" data-reason="explanation_issue">💡 Explanation / Shortcut Error</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="cancelReport" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
 const API_BASE = window.SIKSHORA_CONFIG?.API_BASE || "https://ssc-practice-bot.anuragkumarjmi01.workers.dev";
 const QUESTION_API_URL = window.SIKSHORA_CONFIG?.QUESTION_API_URL || (API_BASE + "/api/questions");
 const SUBMIT_API_URL = window.SIKSHORA_CONFIG?.SUBMIT_API_URL || (API_BASE + "/api/submit");
+const REPORT_API_URL = window.SIKSHORA_CONFIG?.REPORT_API_URL || (API_BASE + "/api/report");
 const TELEGRAM_BOT_URL = "https://t.me/Sikshorabot";
 
 const STORAGE = {
@@ -527,6 +611,9 @@ let submitting = false;
 let isPremiumUser = false;
 let allowUnload = false;
 let latestScoreSummary = null;
+let currentTestMistakes = [];
+let pendingReportContext = null;
+const reportedQuestionIds = new Set();
 
 const $ = id => document.getElementById(id);
 const readStore = key => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -534,6 +621,42 @@ const writeStore = (key, value) => { try { localStorage.setItem(key, value); ret
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
+
+function getExamMarkingScheme(examCode) {
+  const code = String(examCode || "").trim().toUpperCase();
+  if (code.startsWith("CLASS10") || code.startsWith("CLASS12")) return { correct: 1, wrong: 0, hasNegative: false, label: "+1 / 0 (No Negative)" };
+  if (["CHSL", "CGL", "CPO", "SELECTION", "JE", "JHT"].includes(code)) return { correct: 2, wrong: 0.5, hasNegative: true, label: "+2 / -0.50" };
+  if (code === "GD") return { correct: 2, wrong: 0.25, hasNegative: true, label: "+2 / -0.25" };
+  if (code === "STENO") return { correct: 1, wrong: 0.25, hasNegative: true, label: "+1 / -0.25" };
+  if (code === "MTS") return { correct: 3, wrong: 1, hasNegative: true, label: "+3 / -1.00" };
+  if (code.startsWith("RRB_") || code.startsWith("RPF_")) return { correct: 1, wrong: 0.33, hasNegative: true, label: "+1 / -0.33" };
+  if (code.startsWith("IBPS_") || code.startsWith("SBI_") || code.startsWith("RBI_") || code.startsWith("LIC_") || code.startsWith("NIACL_") || code === "NABARD_A" || code === "SEBI_A") {
+    return { correct: 1, wrong: 0.25, hasNegative: true, label: "+1 / -0.25" };
+  }
+  if (code.startsWith("UPSC_")) return { correct: 2, wrong: 0.66, hasNegative: true, label: "+2 / -0.66" };
+  if (code === "MPPSC") return { correct: 2, wrong: 0, hasNegative: false, label: "+2 / 0 (No Negative)" };
+  if (["BPSC", "UPPSC", "RPSC", "JPSC", "UKPSC", "HPSC", "MPSC", "WBPSC", "OPSC", "CGPSC", "GPSC", "APPSC", "TSPSC", "KPSC", "TNPSC", "KERALA_PSC", "APSC"].includes(code)) {
+    return { correct: 1, wrong: 0.33, hasNegative: true, label: "+1 / -0.33" };
+  }
+  if (code === "UP_POLICE") return { correct: 2, wrong: 0.5, hasNegative: true, label: "+2 / -0.50" };
+  if (["DELHI_POLICE", "RAJ_POLICE", "HARYANA_POLICE", "MAHA_POLICE"].includes(code)) return { correct: 1, wrong: 0.25, hasNegative: true, label: "+1 / -0.25" };
+  if (["BIHAR_POLICE", "MP_POLICE", "CTET", "BTET", "STET", "UPTET", "COAST_GUARD"].includes(code)) {
+    return { correct: 1, wrong: 0, hasNegative: false, label: "+1 / 0 (No Negative)" };
+  }
+  if (["KVS", "NVS", "DSSSB", "NAVY"].includes(code)) return { correct: 1, wrong: 0.25, hasNegative: true, label: "+1 / -0.25" };
+  if (code === "AGNIVEER") return { correct: 2, wrong: 0.5, hasNegative: true, label: "+2 / -0.50" };
+  if (code === "AFCAT") return { correct: 3, wrong: 1, hasNegative: true, label: "+3 / -1.00" };
+  return { correct: 1, wrong: 0.25, hasNegative: true, label: "+1 / -0.25" };
+}
+
+function getDeviceReporterKey() {
+  let k = readStore("sikshora_reporter_key");
+  if (!k) {
+    k = "dev_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+    writeStore("sikshora_reporter_key", k);
+  }
+  return k;
+}
 
 function formatSubjectName(subjectCode, examCode) {
   const sub = String(subjectCode || "MIXED").trim().toUpperCase();
@@ -823,18 +946,32 @@ async function init() {
   const subject = String(params.get("subject") || session?.subject || readStore("ssc_subject") || "MIXED").trim().toUpperCase();
   requestedQuestionCount = Math.min(Math.max(Number(params.get("count") || session?.count || readStore("ssc_question_count") || 40), 1), MAX_QUESTIONS);
   const tgId = getLinkedTelegramId(params) || String(session?.tg || "").trim();
+  const negParam = params.get("neg");
+  const negativeMarking = negParam !== null
+    ? (negParam !== "0" && negParam !== "off" && negParam !== "false")
+    : (session?.negativeMarking !== false);
 
   if (!exam || !["en", "hi", "both"].includes(language)) {
     goBack();
     return;
   }
 
-  activeSession = { exam, language, subject, count: requestedQuestionCount, tg: tgId };
+  activeSession = { exam, language, subject, count: requestedQuestionCount, negativeMarking, tg: tgId };
 
   const examDisplay = EXAM_LABELS[exam] || exam;
   const languageLabel = language === "en" ? "English" : language === "hi" ? "हिन्दी" : "Bilingual";
   const subjectLabel = formatSubjectName(subject, exam);
   $("examBadge").textContent = `${examDisplay} · ${subjectLabel} · ${languageLabel}`;
+
+  const scheme = getExamMarkingScheme(exam);
+  const chipEl = $("markingChip");
+  if (negativeMarking && scheme.hasNegative) {
+    chipEl.textContent = `⚖️ Real Exam: ${scheme.label}`;
+    chipEl.classList.add("neg-on");
+  } else {
+    chipEl.textContent = scheme.hasNegative ? "⚖️ Practice Mode (+1 / 0)" : `⚖️ ${scheme.label}`;
+    chipEl.classList.remove("neg-on");
+  }
 
   // Check Premium membership for linked Telegram IDs before enforcing daily limit
   if (tgId) {
@@ -1059,6 +1196,7 @@ async function finishQuiz(auto = false) {
       exam: activeSession?.exam || "CHSL",
       subject: activeSession?.subject || "MIXED",
       language: activeSession?.language || "en",
+      negativeMarking: activeSession?.negativeMarking !== false,
       submissions
     };
     if (activeSession?.tg) {
@@ -1114,7 +1252,7 @@ async function finishQuiz(auto = false) {
       timeTaken: elapsed
     });
 
-    saveLocalMistakes(quizQuestions, report.results || []);
+    currentTestMistakes = saveLocalMistakes(quizQuestions, report.results || []);
 
     $("quizScreen").classList.add("hidden");
     $("resultScreen").classList.remove("hidden");
@@ -1125,6 +1263,41 @@ async function finishQuiz(auto = false) {
     $("wrongCount").textContent = wrong;
     $("skippedCount").textContent = skipped;
     $("timeTaken").textContent = formatTime(elapsed);
+
+    // Show Real Negative Marking Net Score if enabled
+    const localScheme = getExamMarkingScheme(activeSession?.exam || "");
+    const applyNeg = report.negativeMarking !== undefined
+      ? Boolean(report.negativeMarking)
+      : Boolean(activeSession?.negativeMarking !== false && localScheme.hasNegative);
+    if (applyNeg) {
+      const schemeObj = report.markingScheme || localScheme;
+      const netMarks = report.netMarks !== undefined
+        ? Number(report.netMarks)
+        : Number((correct * schemeObj.correct - wrong * schemeObj.wrong).toFixed(2));
+      const maxMarks = report.maxMarks !== undefined
+        ? Number(report.maxMarks)
+        : Number((total * schemeObj.correct).toFixed(2));
+      const negLost = report.negativeLost !== undefined
+        ? Number(report.negativeLost)
+        : Number((wrong * schemeObj.wrong).toFixed(2));
+      $("netMarksBanner").innerHTML =
+        `<span>⚖️ Real Exam Marks: <strong>${netMarks} / ${maxMarks}</strong> (${escapeHTML(schemeObj.label)})</span>` +
+        `<span class="net-marks-loss">Negative Lost: -${negLost}</span>`;
+      $("netMarksBanner").classList.remove("hidden");
+    } else {
+      $("netMarksBanner").classList.add("hidden");
+    }
+
+    // Show Instant Test-Specific Mistake PDF button if there are wrong answers in this test
+    if (currentTestMistakes.length > 0) {
+      $("downloadTestMistakesPdfBtn").textContent = `📄 Download This Test's Mistakes PDF (${currentTestMistakes.length})`;
+      $("downloadTestMistakesPdfBtn2").textContent = `📄 This Test's Mistakes PDF (${currentTestMistakes.length})`;
+      $("testPdfWrap").classList.remove("hidden");
+      $("downloadTestMistakesPdfBtn2").classList.remove("hidden");
+    } else {
+      $("testPdfWrap").classList.add("hidden");
+      $("downloadTestMistakesPdfBtn2").classList.add("hidden");
+    }
 
     if (report.synced) {
       const streakLabel = report.streak ? ` · 🔥 ${report.streak}d Streak` : "";
@@ -1155,6 +1328,7 @@ function saveAttempt(attempt) {
 }
 
 function saveLocalMistakes(questions, results) {
+  const testWrongItems = [];
   try {
     let saved = JSON.parse(readStore(STORAGE.mistakes) || "[]");
     if (!Array.isArray(saved)) saved = [];
@@ -1169,7 +1343,7 @@ function saveLocalMistakes(questions, results) {
           res.pyq_label || q.pyq_label,
           res.pyq_year ?? q.pyq_year
         );
-        map.set(q.id, {
+        const mistakeObj = {
           id: q.id,
           subject: formatSubjectName(res.subject || q.subject || "General", examCode),
           type: res.type || res.question_type || q.type || q.question_type || "practice",
@@ -1181,7 +1355,9 @@ function saveLocalMistakes(questions, results) {
           explanation: res.explanation || "",
           shortcut: res.shortcut || "",
           updatedAt: new Date().toISOString()
-        });
+        };
+        testWrongItems.push(mistakeObj);
+        map.set(q.id, mistakeObj);
       } else if (res.status === "correct" && map.has(q.id)) {
         map.delete(q.id);
       }
@@ -1191,6 +1367,7 @@ function saveLocalMistakes(questions, results) {
   } catch (e) {
     console.warn("Local mistakes could not be saved", e);
   }
+  return testWrongItems;
 }
 
 function renderResultReview(results) {
@@ -1210,11 +1387,14 @@ function renderResultReview(results) {
     const badges = document.createElement("div");
     badges.className = "review-badges";
 
+    const badgesLeft = document.createElement("div");
+    badgesLeft.className = "review-badges-left";
+
     const subChip = document.createElement("span");
     subChip.className = "subject";
     const subLabel = formatSubjectName(res.subject || q.subject || "General", examCode);
     subChip.textContent = q.topic ? `${subLabel} · ${q.topic}` : subLabel;
-    badges.appendChild(subChip);
+    badgesLeft.appendChild(subChip);
 
     const pyqMeta = getPyqMeta({
       type: res.type || res.question_type || q.type || q.question_type,
@@ -1225,8 +1405,18 @@ function renderResultReview(results) {
       const pyqChip = document.createElement("span");
       pyqChip.className = "pyq-badge " + (pyqMeta.isPyq ? "is-pyq" : "is-vvi");
       pyqChip.textContent = pyqMeta.text;
-      badges.appendChild(pyqChip);
+      badgesLeft.appendChild(pyqChip);
     }
+
+    const repBtn = document.createElement("button");
+    repBtn.type = "button";
+    const alreadyRep = reportedQuestionIds.has(q.id);
+    repBtn.className = "report-btn" + (alreadyRep ? " reported" : "");
+    repBtn.textContent = alreadyRep ? "✓ Reported" : "🚩 Report";
+    repBtn.disabled = alreadyRep;
+    repBtn.addEventListener("click", () => openReportModal(q, res, repBtn, i + 1));
+
+    badges.append(badgesLeft, repBtn);
 
     const heading = document.createElement("div");
     heading.className = "review-q";
@@ -1301,7 +1491,329 @@ document.addEventListener("keydown", e => {
   }
 });
 
+const QR_WEBSITE_SVG = '<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="72" height="72" shape-rendering="crispEdges" role="img" aria-label="QR Code for https://sikshora.in"><rect width="29" height="29" fill="#ffffff"/><path fill="#101b3c" d="M2 2h7v1h-7zM10 2h2v1h-2zM16 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h2v1h-2zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM15 5h3v1h-3zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h1v1h-1zM15 7h2v1h-2zM18 7h1v1h-1zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM12 9h3v1h-3zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h2v1h-2zM11 10h1v1h-1zM13 10h6v1h-6zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM3 11h2v1h-2zM7 11h1v1h-1zM9 11h2v1h-2zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h2v1h-2zM23 11h1v1h-1zM25 11h2v1h-2zM3 12h1v1h-1zM5 12h2v1h-2zM8 12h2v1h-2zM11 12h1v1h-1zM13 12h2v1h-2zM17 12h3v1h-3zM23 12h2v1h-2zM26 12h1v1h-1zM2 13h3v1h-3zM9 13h1v1h-1zM11 13h2v1h-2zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM2 14h1v1h-1zM4 14h2v1h-2zM7 14h2v1h-2zM11 14h1v1h-1zM14 14h2v1h-2zM17 14h1v1h-1zM20 14h1v1h-1zM26 14h1v1h-1zM4 15h2v1h-2zM7 15h1v1h-1zM9 15h3v1h-3zM14 15h1v1h-1zM17 15h2v1h-2zM20 15h2v1h-2zM25 15h2v1h-2zM2 16h2v1h-2zM5 16h2v1h-2zM8 16h3v1h-3zM12 16h1v1h-1zM14 16h4v1h-4zM19 16h1v1h-1zM23 16h2v1h-2zM26 16h1v1h-1zM4 17h4v1h-4zM10 17h1v1h-1zM13 17h2v1h-2zM16 17h8v1h-8zM2 18h2v1h-2zM5 18h1v1h-1zM8 18h4v1h-4zM15 18h2v1h-2zM18 18h5v1h-5zM25 18h1v1h-1zM10 19h3v1h-3zM15 19h2v1h-2zM18 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM2 20h7v1h-7zM10 20h1v1h-1zM13 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM22 21h1v1h-1zM25 21h2v1h-2zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM12 22h4v1h-4zM17 22h6v1h-6zM25 22h2v1h-2zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h2v1h-2zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM10 24h3v1h-3zM14 24h4v1h-4zM21 24h3v1h-3zM25 24h2v1h-2zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h2v1h-2zM2 26h7v1h-7zM10 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg>';
+const QR_TELEGRAM_SVG = '<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="72" height="72" shape-rendering="crispEdges" role="img" aria-label="QR Code for https://t.me/Sikshorabot"><rect width="29" height="29" fill="#ffffff"/><path fill="#101b3c" d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h1v1h-1zM16 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h4v1h-4zM18 3h1v1h-1zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h2v1h-2zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h3v1h-3zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h3v1h-3zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM12 9h1v1h-1zM14 9h2v1h-2zM17 9h1v1h-1zM2 10h1v1h-1zM5 10h7v1h-7zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h2v1h-2zM22 10h1v1h-1zM24 10h3v1h-3zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h1v1h-1zM17 11h1v1h-1zM22 11h4v1h-4zM3 12h16v1h-16zM22 12h2v1h-2zM26 12h1v1h-1zM2 13h1v1h-1zM10 13h3v1h-3zM18 13h2v1h-2zM21 13h1v1h-1zM23 13h4v1h-4zM4 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM26 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM9 15h3v1h-3zM14 15h5v1h-5zM22 15h1v1h-1zM25 15h1v1h-1zM2 16h5v1h-5zM8 16h1v1h-1zM11 16h2v1h-2zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h5v1h-5zM2 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h4v1h-4zM14 17h1v1h-1zM17 17h5v1h-5zM23 17h2v1h-2zM26 17h1v1h-1zM2 18h1v1h-1zM4 18h2v1h-2zM7 18h3v1h-3zM11 18h1v1h-1zM13 18h3v1h-3zM17 18h6v1h-6zM24 18h2v1h-2zM10 19h1v1h-1zM12 19h2v1h-2zM17 19h2v1h-2zM22 19h1v1h-1zM24 19h2v1h-2zM2 20h7v1h-7zM10 20h2v1h-2zM14 20h1v1h-1zM16 20h3v1h-3zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h4v1h-4zM22 21h1v1h-1zM26 21h1v1h-1zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM10 22h5v1h-5zM16 22h7v1h-7zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM10 23h3v1h-3zM14 23h4v1h-4zM19 23h2v1h-2zM25 23h2v1h-2zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM12 24h4v1h-4zM18 24h2v1h-2zM22 24h5v1h-5zM2 25h1v1h-1zM8 25h1v1h-1zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h3v1h-3zM24 25h3v1h-3zM2 26h7v1h-7zM10 26h4v1h-4zM17 26h2v1h-2zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg>';
+
+function buildTestMistakesPdfHtml(mistakes) {
+  const examDisplay = EXAM_LABELS[activeSession?.exam] || activeSession?.exam || "SIKSHORA Practice";
+  const subDisplay = formatSubjectName(activeSession?.subject || "MIXED", activeSession?.exam || "");
+  const titleExam = `${examDisplay} · ${subDisplay} (This Test)`;
+  let logoUrl = "https://sikshora.in/assets/sikshora-icon.png";
+  try {
+    if (window.location && /^https?:/i.test(window.location.protocol)) {
+      logoUrl = new URL("assets/sikshora-icon.png", window.location.href).href;
+    }
+  } catch (_) {}
+
+  let dateLabel = "";
+  try {
+    dateLabel = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    }).format(new Date());
+  } catch (_) {
+    dateLabel = new Date().toISOString().slice(0, 10);
+  }
+
+  const cardsHtml = mistakes.map((item, idx) => {
+    const tag = item.pyq_label
+      ? `${item.subject || "General"} · ${item.pyq_label}`
+      : (item.subject || "General");
+    const rightDetail = item.correctOptionText ? ` (${item.correctOptionText})` : "";
+    const expHtml = item.explanation
+      ? `<div class="box"><strong>Explanation:</strong> ${escapeHTML(item.explanation)}</div>`
+      : "";
+    const scHtml = item.shortcut
+      ? `<div class="box shortcut"><strong>Shortcut / Trick:</strong> ${escapeHTML(item.shortcut)}</div>`
+      : "";
+    return `
+      <article class="card">
+        <div class="meta">
+          <div class="meta-left">
+            <span class="qnum">Q${idx + 1}</span>
+            <span class="tag">${escapeHTML(tag)}</span>
+          </div>
+          <a class="card-brand-link" href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">sikshora.in ↗</a>
+        </div>
+        <div class="question">${escapeHTML(item.question || "Question unavailable")}</div>
+        <div class="answers">
+          <span class="wrong">✗ Your Answer: ${escapeHTML(item.selected || "—")}</span>
+          <span class="right">✓ Correct Answer: ${escapeHTML(item.correctAnswer || "—")}${escapeHTML(rightDetail)}</span>
+        </div>
+        ${expHtml}
+        ${scHtml}
+      </article>
+    `;
+  }).join("");
+
+  const safeLogoUrl = escapeHTML(logoUrl);
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIKSHORA Test Mistakes (${escapeHTML(examDisplay)})</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  a { color: inherit; text-decoration: none; }
+  body {
+    margin: 0; background: #f5f7fc; color: #17213b;
+    font-family: Inter, "Noto Sans Devanagari", Arial, sans-serif;
+    line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .watermark-layer {
+    position: fixed; inset: 0; z-index: 999; pointer-events: none; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 42px 24px;
+  }
+  .wm-item { transform: rotate(-30deg); text-align: center; user-select: none; color: rgba(16, 27, 60, 0.065); white-space: nowrap; }
+  .wm-item.center { color: rgba(16, 27, 60, 0.08); }
+  .wm-main { font-size: 56px; font-weight: 800; letter-spacing: 8px; line-height: 1.05; }
+  .wm-sub { font-size: 16px; font-weight: 700; letter-spacing: 3px; margin-top: 4px; }
+  .wm-mini { font-size: 26px; font-weight: 800; letter-spacing: 5px; color: rgba(16, 27, 60, 0.05); }
+  .toolbar {
+    position: sticky; top: 0; z-index: 1000; background: #101b3c; color: #fff;
+    padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .toolbar strong { font-size: 14px; }
+  .toolbar-btns { display: flex; gap: 8px; }
+  .tbtn { border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .tbtn.primary { background: #315efb; color: #fff; }
+  .tbtn.ghost { background: rgba(255,255,255,.14); color: #fff; }
+  .sheet {
+    position: relative; z-index: 1; max-width: 820px; margin: 20px auto 34px;
+    background: #fff; border-radius: 14px; padding: 26px 28px; box-shadow: 0 10px 30px rgba(16,27,60,.08);
+  }
+  .doc-head {
+    border-bottom: 2px solid #e5eaf3; padding-bottom: 14px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 44px; height: 44px; border-radius: 11px; object-fit: contain; background: #eef2ff; border: 1px solid #dfe6f2; padding: 3px; flex-shrink: 0; }
+  .brand-fallback { width: 44px; height: 44px; border-radius: 11px; background: linear-gradient(145deg, #101b3c, #315efb); color: #fff; display: none; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; flex-shrink: 0; }
+  .brand-title { font-size: 20px; font-weight: 800; color: #101b3c; letter-spacing: -.4px; line-height: 1.15; display: inline-block; }
+  .brand-sub { font-size: 11.5px; color: #5b6782; font-weight: 600; margin-top: 3px; }
+  .brand-sub a { color: #2448d8; font-weight: 700; text-decoration: underline; }
+  .doc-meta { text-align: right; font-size: 12px; color: #5b6782; }
+  .doc-meta strong { color: #101b3c; }
+  .doc-meta-link { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: #2448d8; text-decoration: underline; }
+  .card { border: 1px solid #dfe6f2; border-radius: 11px; padding: 13px 15px; margin-bottom: 12px; background: #fff; break-inside: avoid; page-break-inside: avoid; }
+  .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+  .meta-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-brand-link { font-size: 10.5px; font-weight: 700; color: #315efb; opacity: .85; }
+  .qnum { background: #101b3c; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+  .tag { background: #eef2ff; color: #2448d8; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+  .question { font-size: 13.5px; font-weight: 700; color: #101b3c; margin-bottom: 8px; white-space: pre-wrap; }
+  .answers { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin-bottom: 6px; }
+  .wrong { color: #c93847; font-weight: 600; }
+  .right { color: #118057; font-weight: 700; }
+  .box { margin-top: 7px; padding: 8px 10px; border-left: 3px solid #315efb; background: #f6f8fd; border-radius: 6px; font-size: 12px; color: #36425e; white-space: pre-wrap; }
+  .box.shortcut { border-left-color: #159768; background: #eefaf4; }
+  .promo-wrap {
+    margin-top: 22px; border-radius: 14px;
+    background: linear-gradient(135deg, #101b3c 0%, #1d3a8a 60%, #2448d8 100%);
+    color: #fff; padding: 18px 20px; break-inside: avoid; page-break-inside: avoid;
+  }
+  .promo-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+  .promo-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: contain; background: #fff; padding: 3px; flex-shrink: 0; }
+  .promo-head-title { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.25; display: inline-block; }
+  .promo-head-sub { font-size: 11.5px; color: #cfe0ff; margin-top: 2px; }
+  .promo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .promo-card { background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.22); border-radius: 11px; padding: 12px 13px; display: flex; justify-content: space-between; align-items: center; gap: 11px; }
+  .promo-copy { flex: 1; min-width: 0; }
+  .promo-card h3 { margin: 0 0 5px; font-size: 13px; font-weight: 800; color: #fff; }
+  .promo-card p { margin: 0 0 9px; font-size: 11px; line-height: 1.48; color: #e3ecff; }
+  .promo-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .promo-link { display: inline-block; background: #fff; color: #101b3c; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+  .promo-link.alt { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+  .qr-box { display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 9px; padding: 5px; flex-shrink: 0; }
+  .qr-svg { display: block; width: 68px; height: 68px; }
+  .qr-cap { font-size: 8.5px; font-weight: 800; color: #101b3c; margin-top: 3px; }
+  .doc-foot { margin-top: 14px; padding-top: 10px; border-top: 1px solid #e5eaf3; text-align: center; font-size: 11px; color: #6b7690; }
+  .doc-foot a { color: #2448d8; text-decoration: underline; font-weight: 700; }
+  @media (max-width: 640px) { .promo-grid { grid-template-columns: 1fr; } .doc-meta { text-align: left; } }
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .sheet { max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; }
+    .promo-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="wm-item"><div class="wm-mini">SIKSHORA · sikshora.in</div></div>
+    <div class="wm-item center"><div class="wm-main">SIKSHORA</div><div class="wm-sub">sikshora.in · @Sikshorabot</div></div>
+    <div class="wm-item"><div class="wm-mini">t.me/Sikshorabot · SIKSHORA</div></div>
+  </div>
+  <div class="toolbar no-print">
+    <strong>SIKSHORA Test Mistakes · Ready to Save as PDF</strong>
+    <div class="toolbar-btns">
+      <button class="tbtn primary" type="button" onclick="window.print()">🖨️ Save as PDF / Print</button>
+      <button class="tbtn ghost" type="button" onclick="window.close()">✕ Close</button>
+    </div>
+  </div>
+  <main class="sheet">
+    <header class="doc-head">
+      <div class="brand-lockup">
+        <a href="https://sikshora.in" target="_blank" rel="noopener" style="display:inline-flex;flex-shrink:0">
+          <img class="brand-logo" src="${safeLogoUrl}" alt="SIKSHORA Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="brand-fallback" aria-hidden="true">S</div>
+        </a>
+        <div>
+          <a class="brand-title" href="https://sikshora.in" target="_blank" rel="noopener">SIKSHORA · Test Mistake Sheet</a>
+          <div class="brand-sub">Learn. Practice. Progress. · <a href="https://sikshora.in" target="_blank" rel="noopener">sikshora.in</a> · <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">@Sikshorabot</a></div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div><strong>Target:</strong> ${escapeHTML(titleExam)}</div>
+        <div><strong>Mistakes in Test:</strong> ${mistakes.length} · <strong>Date:</strong> ${escapeHTML(dateLabel)}</div>
+        <a class="doc-meta-link" href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">Full Mistake Notebook on Dashboard ↗</a>
+      </div>
+    </header>
+    ${cardsHtml}
+    <section class="promo-wrap">
+      <div class="promo-head">
+        <a href="https://sikshora.in" target="_blank" rel="noopener" style="display:inline-flex;flex-shrink:0">
+          <img class="promo-logo" src="${safeLogoUrl}" alt="SIKSHORA" onerror="this.style.display='none';">
+        </a>
+        <div>
+          <a class="promo-head-title" href="https://sikshora.in" target="_blank" rel="noopener">Apni Preparation ko Next Level par Le Jayein — SIKSHORA ke Saath!</a>
+          <div class="promo-head-sub">Class 10th &amp; 12th Boards (CBSE, State Board, ICSE) + 70+ Govt Exams</div>
+        </div>
+      </div>
+      <div class="promo-grid">
+        <div class="promo-card">
+          <div class="promo-copy">
+            <h3><a href="https://sikshora.in" target="_blank" rel="noopener">🌐 SIKSHORA Website</a></h3>
+            <p>Syllabus-matched full practice sets, exam timer, real negative marking, PYQ &amp; VVI badges aur Mistake Notebook PDF.</p>
+            <div class="promo-links">
+              <a class="promo-link" href="https://sikshora.in" target="_blank" rel="noopener">sikshora.in →</a>
+              <a class="promo-link alt" href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">Dashboard</a>
+            </div>
+          </div>
+          <a class="qr-box" href="https://sikshora.in" target="_blank" rel="noopener">${QR_WEBSITE_SVG}<span class="qr-cap">SCAN WEBSITE</span></a>
+        </div>
+        <div class="promo-card">
+          <div class="promo-copy">
+            <h3><a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">✈️ SIKSHORA Telegram Bot</a></h3>
+            <p>Daily Quick 10 &amp; Full quizzes, instant explanations, shortcut tricks, streak tracker aur auto-synced Mistake Notebook.</p>
+            <div class="promo-links">
+              <a class="promo-link" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">@Sikshorabot →</a>
+            </div>
+          </div>
+          <a class="qr-box" href="https://t.me/Sikshorabot" target="_blank" rel="noopener">${QR_TELEGRAM_SVG}<span class="qr-cap">SCAN TELEGRAM</span></a>
+        </div>
+      </div>
+    </section>
+    <footer class="doc-foot">
+      Generated from <a href="https://sikshora.in/dashboard.html" target="_blank" rel="noopener">SIKSHORA</a> · Website: <a href="https://sikshora.in" target="_blank" rel="noopener">https://sikshora.in</a> · Telegram: <a href="https://t.me/Sikshorabot" target="_blank" rel="noopener">https://t.me/Sikshorabot</a>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var printed = false;
+      function triggerPrint() { if (printed) return; printed = true; setTimeout(function () { window.print(); }, 250); }
+      var imgs = Array.prototype.slice.call(document.images || []);
+      var imgPromises = imgs.map(function (img) {
+        if (img.complete) return Promise.resolve();
+        return new Promise(function (resolve) { img.addEventListener("load", resolve, { once: true }); img.addEventListener("error", resolve, { once: true }); });
+      });
+      var fontReady = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+      Promise.all([fontReady].concat(imgPromises)).then(triggerPrint);
+      setTimeout(triggerPrint, 1200);
+    })();
+  <\/script>
+</body>
+</html>`;
+}
+
+function exportCurrentTestMistakesPdf() {
+  if (!currentTestMistakes.length) {
+    alert("Zero wrong answers in this test!");
+    return;
+  }
+  const html = buildTestMistakesPdfHtml(currentTestMistakes);
+  const printWin = window.open("", "_blank");
+  if (printWin) {
+    printWin.document.open();
+    printWin.document.write(html);
+    printWin.document.close();
+    return;
+  }
+  const oldFrame = document.getElementById("sikshoraTestPrintFrame");
+  if (oldFrame) oldFrame.remove();
+  const iframe = document.createElement("iframe");
+  iframe.id = "sikshoraTestPrintFrame";
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+}
+
+$("downloadTestMistakesPdfBtn").addEventListener("click", exportCurrentTestMistakesPdf);
+$("downloadTestMistakesPdfBtn2").addEventListener("click", exportCurrentTestMistakesPdf);
+
+function openReportModal(q, res, buttonEl, qNum) {
+  pendingReportContext = { q, res, buttonEl, qNum };
+  $("reportModalTitle").textContent = `🚩 Report Question Q${qNum}`;
+  $("reportModalSub").textContent = "Select what seems wrong with this question. Our team will review it on Telegram and fix it.";
+  $("reportModal").classList.remove("hidden");
+}
+
+$("cancelReport").addEventListener("click", () => {
+  $("reportModal").classList.add("hidden");
+  pendingReportContext = null;
+});
+
+$("reportReasons").addEventListener("click", async e => {
+  const btn = e.target.closest(".reason-btn");
+  if (!btn || !pendingReportContext) return;
+  const reason = btn.getAttribute("data-reason");
+  const ctx = pendingReportContext;
+  $("reportModal").classList.add("hidden");
+  pendingReportContext = null;
+
+  ctx.buttonEl.disabled = true;
+  ctx.buttonEl.textContent = "Sending…";
+
+  try {
+    const response = await fetch(REPORT_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        questionId: ctx.q.id,
+        reason,
+        exam: activeSession?.exam || "",
+        subject: ctx.res?.subject || ctx.q.subject || "",
+        tg: activeSession?.tg || "",
+        reporterKey: getDeviceReporterKey()
+      })
+    });
+    if (!response.ok) throw new Error("Report failed");
+    reportedQuestionIds.add(ctx.q.id);
+    ctx.buttonEl.classList.add("reported");
+    ctx.buttonEl.textContent = "✓ Reported";
+  } catch (err) {
+    ctx.buttonEl.disabled = false;
+    ctx.buttonEl.textContent = "🚩 Report";
+    alert("Could not submit report right now. Please try again.");
+  }
+});
+
 init();
 </script>
 </body>
-</html>
